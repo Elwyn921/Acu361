@@ -56,7 +56,7 @@ const jsonLd = {
   ],
   isBasedOn: [
     { '@type': 'CreativeWork', name: 'Z-Anatomy - The libre 3D atlas of anatomy', url: 'https://github.com/Z-Anatomy/Models-of-human-anatomy', license: 'https://creativecommons.org/licenses/by-sa/4.0/' },
-    { '@type': 'Dataset', name: 'BodyParts3D', url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html', license: 'https://creativecommons.org/licenses/by-sa/2.1/jp/' },
+    { '@type': 'CreativeWork', name: 'BodyParts3D', url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html', license: 'https://creativecommons.org/licenses/by-sa/2.1/jp/' },
     { '@type': 'Book', name: 'WHO Standard Acupuncture Point Locations in the Western Pacific Region', isbn: '978-92-9061-248-7', datePublished: '2008', publisher: { '@type': 'Organization', name: 'World Health Organization Regional Office for the Western Pacific' } },
   ],
   citation: `Zhang Y, Reese TG, He Y, Zhu M. ${TITLE}. Version ${VERSION}. ${YEAR}. ${REPO_URL}`,
