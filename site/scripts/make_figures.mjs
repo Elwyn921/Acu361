@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Renders every picture from the site itself, in Chromium (playwright-core; set CHROMIUM_PATH to use another build):
 //   teaser, layers, explorer, og   ../docs/figures/*.png and *.zh.png; og and teaser also go to public/
+//   card                           public/img/acupuncture-points-3d.webp, the picture for search results, without lettering
 //   plates                         public/img/points/*.webp and public/img/meridians/*.webp of the Chinese pages
-//   node scripts/make_figures.mjs [teaser layers explorer og plates]     default: all but plates
+//   node scripts/make_figures.mjs [teaser layers explorer og card plates]     default: all but plates
 //   node scripts/make_figures.mjs plates LU7 PC1 LU                      only these points and meridians
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -18,6 +19,7 @@ const FIGS = {
   layers: { url: '?figure=layers', w: 1200, h: 640, dpr: 2 },
   og: { url: '?figure=og', w: 1200, h: 630, dpr: 1 },
   explorer: { url: '?theme=light#ST36_L', w: 1200, h: 750, dpr: 2 },
+  card: { url: '?figure=card', w: 1200, h: 1200, dpr: 1 },
 };
 const args = process.argv.slice(2);
 const names = args.filter((a) => a in FIGS);
@@ -36,12 +38,19 @@ const open = async (url, w, h, dpr) => {
   await page.waitForFunction(() => window.acu361fig?.ready || window.acu361?.ready, null, { timeout: 120000 });
   return page;
 };
+const shot = async (cdp, width, height, quality) => Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'webp', quality, captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } })).data, 'base64');
 try {
   await fs.mkdir(OUT, { recursive: true });
-  for (const n of names) for (const zh of [false, true]) {
+  for (const n of names) for (const zh of n === 'card' ? [false] : [false, true]) {
     const f = FIGS[n], file = `${n}${zh ? '.zh' : ''}.png`;
     const page = await open((zh ? 'zh/' : '') + f.url.replace('?', zh ? '?' : '?lang=en&'), f.w, f.h, f.dpr);
     await page.waitForTimeout(n === 'explorer' ? 2500 : 500);
+    if (n === 'card') {
+      const webp = await shot(await page.context().newCDPSession(page), f.w, f.h, 82);
+      await fs.writeFile(path.join(SITE, 'public/img/acupuncture-points-3d.webp'), webp);
+      console.log(`  acupuncture-points-3d.webp  ${f.w}x${f.h}  ${(webp.length / 1024).toFixed(0)} KB`);
+      await page.context().close(); continue;
+    }
     const { png, splits } = cleanPng(await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: f.w, height: f.h } }));
     await fs.writeFile(path.join(OUT, file), png);
     if (n === 'og') await fs.writeFile(path.join(SITE, 'public', file), png);
@@ -59,8 +68,7 @@ try {
       const cdp = await page.context().newCDPSession(page);
       for (let s; (s = todo.shift());) {
         const info = await page.evaluate((f) => acu361fig.draw(f), s);
-        const { data } = await cdp.send('Page.captureScreenshot', { format: 'webp', quality: 72, captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: h, scale: 1 } });
-        const buf = Buffer.from(data, 'base64'); bytes += buf.length; done++;
+        const buf = await shot(cdp, w, h, 72); bytes += buf.length; done++;
         await fs.writeFile(path.join(dir, s), buf);
         notes.push([s, info]);
       }

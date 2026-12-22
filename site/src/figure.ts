@@ -1,4 +1,4 @@
-// Figure mode (?figure=teaser|layers|og): fixed layouts rendered with the explorer's own scene and colours, for
+// Figure mode (?figure=teaser|layers|og|card): fixed layouts rendered with the explorer's own scene and colours, for
 // scripts/make_figures.mjs. One canvas; every panel is a scissored orthographic view. zh/?figure=... letters it in Chinese.
 import * as THREE from 'three';
 import { loadAtlas } from './data';
@@ -7,7 +7,7 @@ import { MERIDIANS, meridianName, type LayerId } from './palette';
 import { TITLE, TITLE_ZH } from './config';
 import { getLang } from './i18n';
 
-interface Panel { el: HTMLElement; dir: THREE.Vector3; layers: LayerId[]; lines: boolean }
+interface Panel { el: HTMLElement; dir: THREE.Vector3; layers: LayerId[]; lines: boolean; half?: number; cy?: number }
 
 const html = (tag: string, cls: string, style: string, text = '') => {
   const e = document.createElement(tag); e.className = cls; e.setAttribute('style', style); e.innerHTML = text; return e;
@@ -15,8 +15,8 @@ const html = (tag: string, cls: string, style: string, text = '') => {
 
 export async function runFigure(name: string) {
   const lang = getLang(), zh = lang === 'zh';
-  const W = 1200, H = name === 'og' ? 630 : name === 'layers' ? 640 : 660;
-  const bg = name === 'og' ? '#f3eee5' : '#ffffff';
+  const W = 1200, H = name === 'og' ? 630 : name === 'layers' ? 640 : name === 'card' ? 1200 : 660;
+  const bg = name === 'og' || name === 'card' ? '#f3eee5' : '#ffffff';
   const fig = html('div', 'fig', `width:${W}px;height:${H}px;--fig-bg:${bg}`);
   const canvas = document.createElement('canvas'); canvas.className = 'fig-gl';
   fig.append(canvas);
@@ -31,8 +31,8 @@ export async function runFigure(name: string) {
   const dpr = window.devicePixelRatio || 1;
   v.renderer.setPixelRatio(dpr);
   v.renderer.setSize(W, H, false);
-  v.lines.setWidth(name === 'og' ? 1.5 : 1.15);
-  v.points.setStyle({ minPx: (name === 'og' ? 5.5 : 4.2) * dpr, maxPx: 16 * dpr });
+  v.lines.setWidth(name === 'card' ? 3.2 : name === 'og' ? 1.5 : 1.15);
+  v.points.setStyle({ minPx: (name === 'card' ? 13 : name === 'og' ? 5.5 : 4.2) * dpr, maxPx: 16 * dpr });
 
   const panels: Panel[] = [];
   const box = (x: number, y: number, w: number, h: number) => { const e = html('div', 'panelbox', `left:${x}px;top:${y}px;width:${w}px;height:${h}px`); fig.append(e); return e; };
@@ -73,6 +73,8 @@ export async function runFigure(name: string) {
     fig.append(sw);
     fig.append(html('div', 'cap', 'left:64px;top:528px;width:600px;text-align:left;font-size:15px;color:#81796e;letter-spacing:0',
       'Human Motion &amp; Molecular Health Lab · Purdue University · CC BY-SA 4.0'));
+  } else if (name === 'card') {
+    panels.push({ el: box(0, 0, W, H), dir: new THREE.Vector3(0.3, 0.03, 1).normalize(), layers: ['skin'], lines: true, half: 440, cy: 1330 });
   } else {
     document.body.textContent = `unknown figure ${name}`; return;
   }
@@ -91,9 +93,9 @@ export async function runFigure(name: string) {
     const x = b.left - fr.left, y = b.top - fr.top, w = b.width, h = b.height;
     for (const L of v.body.layers.values()) v.body.want(L.id, p.layers.includes(L.id));
     for (const m of MERIDIANS) v.lines.setState(m.code, p.lines ? 1 : 0, v.dimColor);
-    const half = (BODY_HEIGHT * 1.035) / 2, aspect = w / h;
+    const half = p.half ?? (BODY_HEIGHT * 1.035) / 2, aspect = w / h;
     const cam = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 10, 10000);
-    const c = new THREE.Vector3(0, BODY_CENTER.y - 10, 0);
+    const c = new THREE.Vector3(0, p.cy ?? BODY_CENTER.y - 10, 0);
     cam.position.copy(c).addScaledVector(p.dir, 4000); cam.lookAt(c);
     v.scene.add(cam);
     for (const l of lights) cam.add(l); // the lights travel with the viewing camera

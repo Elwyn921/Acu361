@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { REPO_URL, SITE_URL, VERSION, YEAR, TITLE, TITLE_ZH, CONTACT_EMAIL, LAB_URL } from './src/config';
+import { REPO_URL, SITE_URL, VERSION, YEAR, TITLE, TITLE_ZH, CARD, CONTACT_EMAIL, LAB_URL } from './src/config';
 import type { Point } from './src/data';
 import { chineseTable, meridianLinks, renderPages } from './scripts/pages';
 
@@ -20,7 +20,7 @@ const bytes = new Map<string, number>(manifest.files.map((f: { path: string; byt
 const lu7 = points.find((p) => p.id === 'LU7_L')!;
 
 const tokens: Record<string, string> = {
-  REPO_URL, SITE_URL, VERSION, YEAR, TITLE, CONTACT_EMAIL, LAB_URL,
+  REPO_URL, SITE_URL, VERSION, YEAR, TITLE, CARD, CONTACT_EMAIL, LAB_URL,
   LAB_URL_SHORT: LAB_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''),
   LU7_POS: lu7.pos.join(', '), LU7_BONE: lu7.nearest_bone, LU7_DIST: String(lu7.bone_distance_mm),
   'SIZE:body': size([...bytes].filter(([p]) => p.startsWith('data/body/')).reduce((s, [, b]) => s + b, 0)),
@@ -31,19 +31,23 @@ for (const [k, n] of Object.entries(manifest.counts)) if (typeof n === 'number')
 
 tokens.ZH_URLS = renderPages(points, '').map((p) => `  <url><loc>${SITE_URL}${p.path}/</loc>${p.images.map((i) => `<image:image><image:loc>${SITE_URL}${i}</image:loc></image:image>`).join('')}</url>`).join('\n');
 
-// what differs between the two pages made from index.html
+// what differs between the two pages made from index.html. PAGE_TITLE and DESCRIPTION are what a search result shows, so
+// they start with the words people search for; ABOUT describes the dataset itself (structured data)
 const page: Record<Lang, Record<string, string>> = {
   en: {
-    LANG: 'en', HTML_LANG: 'en', OG_LOCALE: 'en_US', ROOT: '', PAGE_URL: SITE_URL, PAGE_TITLE: TITLE, OG_IMAGE: 'og.png',
+    LANG: 'en', HTML_LANG: 'en', OG_LOCALE: 'en_US', ROOT: '', PAGE_URL: SITE_URL, OG_IMAGE: 'og.png',
+    PAGE_TITLE: '3D acupuncture points map: all 361 points online | Acu361',
     OG_ALT: 'The Acu361 body from the front with 670 acupoints coloured by meridian',
-    DESCRIPTION: 'Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.',
+    DESCRIPTION: 'See all 361 WHO acupuncture points and 14 meridians on a 3D body you can turn, with muscles, bones and nerves. Free in your browser, with coordinates in CSV and JSON.',
+    ABOUT: 'Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.',
     KEYWORDS: 'acupuncture, acupoints, meridians, WHO standard acupuncture point locations, 3D anatomy, dataset, Z-Anatomy, BodyParts3D, B-cun',
   },
   zh: {
     LANG: 'zh', HTML_LANG: 'zh-Hans', OG_LOCALE: 'zh_CN', ROOT: '../', PAGE_URL: `${SITE_URL}zh/`, OG_IMAGE: 'og.zh.png',
-    PAGE_TITLE: 'Acu361：361 个标准穴位的三维坐标数据集，在线 3D 穴位图',
+    PAGE_TITLE: '3D 人体穴位图、经络图：361 个穴位在线查看 | Acu361',
     OG_ALT: 'Acu361 人体正面，670 个穴位点按经脉着色',
-    DESCRIPTION: 'WHO 标准全部 361 个经穴（670 个点）的三维坐标，单位毫米。每个位置都是七位针灸师组成的专家组逐穴讨论后的共识，标在带七层解剖结构的开放人体模型上。在线查看 3D 穴位图，免费下载 CSV、JSON 坐标表和 GLB 人体模型。',
+    DESCRIPTION: '在 3D 人体上转着看 361 个穴位和十四条经络，可以对照肌肉、骨骼、神经和血管。每个穴位都有准确位置图和毫米坐标，网页打开就能用，坐标表免费下载。',
+    ABOUT: 'WHO 标准全部 361 个经穴（670 个点）的三维坐标，单位毫米。每个位置都是七位针灸师组成的专家组逐穴讨论后的共识，标在带七层解剖结构的开放人体模型上。在线查看 3D 穴位图，免费下载 CSV、JSON 坐标表和 GLB 人体模型。',
     KEYWORDS: '穴位三维坐标,人体穴位坐标,穴位数据集,针灸数据集,3D穴位图,3D穴位模型,人体经络穴位3D模型,穴位定位,腧穴,经络,骨度分寸,Z-Anatomy',
     MERIDIAN_LINKS: meridianLinks(points),
   },
@@ -56,7 +60,7 @@ const jsonLd = (lang: Lang) => ({
   '@type': 'Dataset',
   name: lang === 'zh' ? TITLE_ZH : TITLE,
   alternateName: lang === 'zh' ? ['Acu361', TITLE] : ['Acu361', TITLE_ZH],
-  description: page[lang].DESCRIPTION,
+  description: page[lang].ABOUT,
   url: page[lang].PAGE_URL,
   sameAs: [...(lang === 'zh' ? [SITE_URL] : []), REPO_URL, 'https://doi.org/10.5281/zenodo.24448101', 'https://huggingface.co/datasets/EWAN921/Acu361'],
   identifier: 'https://doi.org/10.5281/zenodo.24448101',
@@ -89,7 +93,10 @@ const jsonLd = (lang: Lang) => ({
   ],
   citation: `Zhang Y, Reese TG, He Y, Zhu M. ${TITLE}. Version ${VERSION}. ${YEAR}. ${REPO_URL}`,
 });
-for (const l of ['en', 'zh'] as Lang[]) page[l].JSON_LD = JSON.stringify(jsonLd(l), null, 1).replace(/</g, '\\u003c');
+for (const l of ['en', 'zh'] as Lang[]) {
+  page[l].JSON_LD = JSON.stringify(jsonLd(l), null, 1).replace(/</g, '\\u003c');
+  page[l].PAGE_LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', url: page[l].PAGE_URL, name: page[l].PAGE_TITLE, inLanguage: page[l].HTML_LANG, primaryImageOfPage: `${SITE_URL}${CARD}` });
+}
 
 function fill(text: string, file: string, lang: Lang = 'en') {
   const all: Record<string, string> = { ...tokens, ...page[lang] };

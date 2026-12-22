@@ -1,6 +1,6 @@
 // The Chinese reference pages: one page per acupoint (zh/LU7/), one per meridian (zh/LU/) and a list of all points
 // (zh/points/). Plain HTML made from data/points.json at build time; no script is needed to read them.
-import { CONTACT_EMAIL, LAB_URL, REPO_URL, SITE_URL, VERSION, YEAR } from '../src/config';
+import { CARD, CONTACT_EMAIL, LAB_URL, REPO_URL, SITE_URL, VERSION, YEAR } from '../src/config';
 import { MERIDIANS, MERIDIAN } from '../src/palette';
 import type { Point, Vec3 } from '../src/data';
 import { PARTS, REGION, REGION_NAMES, boneZh, placeOf } from '../src/zh';
@@ -39,6 +39,7 @@ function shell(o: { path: string; title: string; desc: string; image?: string; c
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.desc)}">
+<meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="${url}">
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f3eee5" media="(prefers-color-scheme: light)">
@@ -113,8 +114,8 @@ export function renderPages(points: Point[], css: string): Page[] {
       path: `zh/${c.code}`, images: [img, imgBone],
       html: shell({
         path: `zh/${c.code}`, css, image: img,
-        title: `${c.zh}穴（${c.code}）位置图与三维坐标 - ${m.zh} | Acu361`,
-        desc: `${c.zh}（${c.code}，${c.pinyin}）在${place}，属${m.zh}。这里有它在人体模型上的位置图、${c.right ? '左右两侧的' : ''}三维坐标（毫米）、最近的骨和附近的穴位，还可以在 3D 模型里转着看。数据免费下载。`,
+        title: `${c.zh}穴的准确位置图（${c.code}）：3D 图解和坐标 | Acu361`,
+        desc: `${c.zh}穴（${c.code}，${c.pinyin}）在${place}，属${m.zh}。看它在 3D 人体上的准确位置图、${c.right ? '左右两侧的' : ''}毫米坐标、最近的骨和附近的穴位，还可以转着看。坐标免费下载。`,
         head: `${imageLd(img, `${c.zh}穴（${c.code}）位置图`)}\n${imageLd(imgBone, `${c.zh}穴（${c.code}）与${bone}的位置关系图`)}\n`,
         crumbs: [[m.zh, m.code], [`${c.zh} ${c.code}`, c.code]],
         body: `<header class="ref-head">
@@ -178,8 +179,8 @@ ${parts.map((q, i) => plate(imgs[i], `${m.zh}穴位图：${q.zh}，${range(q)}`,
   pages.push({
     path: 'zh/points', images: [],
     html: shell({
-      path: 'zh/points', css, head: '',
-      title: '361 个穴位一览表：穴位名称、编码和三维坐标 | Acu361',
+      path: 'zh/points', css, head: '', image: CARD,
+      title: '361 个人体穴位一览表：名称、位置图和坐标 | Acu361',
       desc: 'WHO 标准全部 361 个经穴的中文名、拼音和编码，按十四经和身体部位排列。每个穴位都有位置图和三维坐标，坐标表可以下载 CSV 和 JSON。',
       crumbs: [['全部穴位', 'points']],
       body: `<header class="ref-head">
