@@ -8,7 +8,7 @@
 - Hugging Face mirror: https://huggingface.co/datasets/EWAN921/Acu361
 - Authors: Yuyue Zhang (corresponding, {{CONTACT_EMAIL}}), Timothy G Reese, Yang He, Michael Zhu; Human Motion & Molecular Health Lab, Department of Statistics, Purdue University ({{LAB_URL}})
 - A point can be linked directly: {{SITE_URL}}#LU7_L opens the explorer at Lieque (LU7), left side.
-- Every point has a page in Chinese with two pictures, its coordinates, the nearest bone and its neighbours: {{SITE_URL}}zh/LU7/ (put any WHO code in place of LU7). Every meridian has one too: {{SITE_URL}}zh/LU/. All 361 points are listed at {{SITE_URL}}zh/points/.
+- Every point has a page with two pictures, its coordinates, the nearest bone and its neighbours: {{SITE_URL}}LU7/ in English, {{SITE_URL}}zh/LU7/ in Chinese (put any WHO code in place of LU7). Every meridian has one too: {{SITE_URL}}LU/ and {{SITE_URL}}zh/LU/. All 361 points are listed at {{SITE_URL}}points/ and {{SITE_URL}}zh/points/.
 
 ## 中文说明
 

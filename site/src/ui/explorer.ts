@@ -3,7 +3,7 @@ import type { Atlas, Point } from '../data';
 import { boneName } from '../data';
 import { MERIDIANS, MERIDIAN, LAYERS, meridianName, type LayerId } from '../palette';
 import { getLang, t, type Lang } from '../i18n';
-import { boneZh } from '../zh';
+import { boneOf, upper } from '../ref';
 import { SITE_URL } from '../config';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox } from './search';
@@ -275,11 +275,11 @@ export class Explorer {
       </div>
       <dl>
         <dt>${esc(s.side)}</dt><dd>${p.side === 'M' ? esc(s.side_M) : esc(p.side === 'L' ? s.side_L : s.side_R)}${mirror ? ` <button type="button" class="mini" data-act="mirror">${esc(s.mirror)} →</button>` : ''}</dd>
-        <dt>${esc(s.nearestBone)}</dt><dd title="${esc(p.nearest_bone)}">${esc(lang === 'zh' ? boneZh(p.nearest_bone) : bone.name)}${esc(boneSide)}</dd>
+        <dt>${esc(s.nearestBone)}</dt><dd title="${esc(p.nearest_bone)}">${esc(upper(boneOf(p.nearest_bone, lang)))}${esc(boneSide)}</dd>
         <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${p.bone_distance_mm.toFixed(1)} mm</span><span class="sub">${esc(s.boneNote)}</span></dd>
       </dl>
       ${lifted ? `<p class="card-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>${esc(s.lifted)}</p>` : ''}
-      ${lang === 'zh' ? `<p class="card-more"><a href="${p.code}/">${esc(p.name_zh)}的位置图和附近的穴位</a></p>` : ''}
+      <p class="card-more"><a href="${p.code}/">${esc(s.more(p))}</a></p>
       <div class="card-actions">
         <div class="card-nav">
           <button type="button" class="nav-btn" data-act="prev" ${prev ? '' : 'disabled'} aria-label="${esc(s.prev)}${prev ? ` ${prev.code}` : ''}" title="${esc(s.prev)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>${prev ? prev.code : ''}</button>

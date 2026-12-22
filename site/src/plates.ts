@@ -1,18 +1,22 @@
-// Plate mode (?figure=plates): draws the pictures of the Chinese reference pages with the explorer's own scene, for
-// scripts/make_figures.mjs. window.acu361fig.shots lists the files, draw(file) redraws the plate:
+// Plate mode (?figure=plates): draws the pictures of the reference pages with the explorer's own scene, for
+// scripts/make_figures.mjs. window.acu361fig.shots lists the files, draw(file) redraws the plate. zh/?figure=plates letters
+// them in Chinese; the English ones go to a folder en/:
 //   points/LU7.webp         the point on the skin, with its neighbours and its place on the body
 //   points/LU7-bone.webp    the same view through the skin, the nearest bone tinted and named
-//   meridians/LU-1.webp     a stretch of a meridian with every point named (see PARTS in zh.ts)
+//   meridians/LU-1.webp     a stretch of a meridian with every point named (see PARTS in ref.ts)
 import * as THREE from 'three';
 import { loadAtlas, type Point } from './data';
 import { Viewer, BODY_CENTER, BODY_HEIGHT } from './viewer/viewer';
 import { MERIDIANS, MERIDIAN, type LayerId } from './palette';
-import { PARTS, boneZh } from './zh';
+import { getLang } from './i18n';
+import { PARTS, boneOf, upper } from './ref';
 
 export const W = 720, H = 900;
 const V3 = THREE.Vector3;
 const FOV = 24;
 
+const lang = getLang(), dir = lang === 'zh' ? '' : 'en/';
+const nameOf = (q: Point) => (lang === 'zh' ? `${q.name_zh}<b>${q.code}</b>` : `${q.code}<i>${q.name_pinyin}</i>`);
 const el = (cls: string, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; return e; };
 
 // Limbs are drawn alone: one plane passes through the gap between the left arm and the trunk, from (164.5, 1190) to
@@ -136,7 +140,7 @@ export async function runPlates() {
     let lost = 0;
     if (layer === 'skin') lost = label(p, view, color, taken); else {
       const b = onBone(bone!, view), k = pixel(view.cam)(b);
-      place([{ s, text: `${p.name_zh}<b>${p.code}</b>`, kind: 'main', color: '#1f1c18' }, { s: k, text: boneZh(p.nearest_bone), kind: 'bone', color: '#7a3f12' }],
+      place([{ s, text: nameOf(p), kind: 'main', color: '#1f1c18' }, { s: k, text: upper(boneOf(p.nearest_bone, lang)), kind: 'bone', color: '#7a3f12' }],
         [[s.x - 20, s.y - 20, s.x + 20, s.y + 20]], [0, 16, 34, 60, 90]);
     }
     return { off: Math.round(view.off), ok: view.ok, clip: view.planes.length, span: Math.round(view.span), dir: view.dir.toArray().map((x) => +x.toFixed(2)), lost };
@@ -188,7 +192,7 @@ export async function runPlates() {
       .map((o) => ({ ...o, d: o.w.distanceTo(view.pos) })).sort((a, b) => a.d - b.d).slice(0, 26)
       .filter((o) => o.q === p || (!boxes.some((b) => o.s.x > b[0] && o.s.x < b[2] && o.s.y > b[1] && o.s.y < b[3]) && seen(o.w, view.cam.position, view.planes)));
     for (const o of items) { const k = o.q === p ? 20 : 8; boxes.push([o.s.x - k, o.s.y - k, o.s.x + k, o.s.y + k]); }
-    return place(items.map((o) => ({ s: o.s, text: `${o.q.name_zh}<b>${o.q.code}</b>`, kind: o.q === p ? 'main' : o.q.meridian === p.meridian ? 'own' : '', color: o.q === p ? '#1f1c18' : o.q.meridian === p.meridian ? color : '' })), boxes);
+    return place(items.map((o) => ({ s: o.s, text: nameOf(o.q), kind: o.q === p ? 'main' : o.q.meridian === p.meridian ? 'own' : '', color: o.q === p ? '#1f1c18' : o.q.meridian === p.meridian ? color : '' })), boxes);
   }
 
   // puts each label on the nearest free spot around its point, in the order given; far spots get a leader line. The first
@@ -200,12 +204,16 @@ export async function runPlates() {
     const put: Label[] = []; let lost = 0;
     items.forEach(({ s, text, kind, color }, k) => {
       const e = el(`pl ${kind}`, text); e.style.color = color; over.append(e);
-      const w = e.offsetWidth, h = e.offsetHeight, g0 = kind === 'main' ? 26 : 12;
-      const spots = reach.flatMap((far) => { const g = g0 + far, c = g * 0.72; return ([
-        [s.x + g, s.y - h / 2], [s.x - g - w, s.y - h / 2], [s.x + c, s.y - h - c * 0.6], [s.x - w - c, s.y - h - c * 0.6], [s.x + c, s.y + c * 0.6], [s.x - w - c, s.y + c * 0.6],
-        [s.x - w / 2, s.y - h - g], [s.x - w / 2, s.y + g]] as [number, number][]).map(([x, y]) => ({ b: [x - 2, y, x + w + 2, y + h] as Box, far })); });
-      const scored = spots.map((o) => ({ ...o, n: hit(o.b) }));
-      const best = scored.find((o) => !o.n) || (k === 0 ? scored.sort((x, y) => x.n - y.n)[0] : null);
+      const spot = () => {
+        const w = e.offsetWidth, h = e.offsetHeight, g0 = kind === 'main' ? 26 : 12;
+        const spots = reach.flatMap((far) => { const g = g0 + far, c = g * 0.72; return ([
+          [s.x + g, s.y - h / 2], [s.x - g - w, s.y - h / 2], [s.x + c, s.y - h - c * 0.6], [s.x - w - c, s.y - h - c * 0.6], [s.x + c, s.y + c * 0.6], [s.x - w - c, s.y + c * 0.6],
+          [s.x - w / 2, s.y - h - g], [s.x - w / 2, s.y + g]] as [number, number][]).map(([x, y]) => ({ b: [x - 2, y, x + w + 2, y + h] as Box, far })); });
+        const scored = spots.map((o) => ({ ...o, n: hit(o.b) }));
+        return scored.find((o) => !o.n) || (k === 0 ? scored.sort((x, y) => x.n - y.n)[0] : null);
+      };
+      let best = spot();
+      const name = e.querySelector('i'); if (!best && name) { name.remove(); best = spot(); } // no room for the name: the code alone
       if (!best) { e.remove(); lost++; return; }
       boxes.push(best.b); put.push({ s, e, b: best.b, far: best.far, color });
     });
@@ -261,12 +269,12 @@ export async function runPlates() {
     setClip(planes); draw(cam, [0, 0, W, H], '#f6f1e8'); setClip([]);
     const items = ps.map((q, i) => ({ q, s: px(ws[i]), vis: seen(ws[i], cam.position, planes) }));
     for (const o of items) if (!o.vis) { const e = el('behind'); e.style.cssText = `left:${o.s.x.toFixed(1)}px;top:${o.s.y.toFixed(1)}px;--c:${color}`; over.append(e); }
-    const lost = place(items.map((o) => ({ s: o.s, text: `${o.q.name_zh}<b>${o.q.code}</b>`, kind: 'own', color })), items.map(({ s }) => [s.x - 8, s.y - 8, s.x + 8, s.y + 8] as Box), [0, 10, 22, 36, 54, 76, 100, 130]);
+    const lost = place(items.map((o) => ({ s: o.s, text: nameOf(o.q), kind: 'own', color })), items.map(({ s }) => [s.x - 8, s.y - 8, s.x + 8, s.y + 8] as Box), [0, 10, 22, 36, 54, 76, 100, 130]);
     return { n: ps.length, hidden: items.filter((o) => !o.vis).map((o) => o.q.code), lost, dir: best.dir.toArray().map((x) => +x.toFixed(2)), span: Math.round(2 * D * Math.tan(THREE.MathUtils.degToRad(FOV / 2))) };
   }
 
   const shots: Record<string, () => unknown> = {};
-  for (const c of left.keys()) { shots[`points/${c}.webp`] = () => point(c, 'skin'); shots[`points/${c}-bone.webp`] = () => point(c, 'bone'); }
-  for (const [m, list] of Object.entries(PARTS)) list.forEach((_, k) => { shots[`meridians/${m}-${k + 1}.webp`] = () => part(m, k); });
+  for (const c of left.keys()) { shots[`${dir}points/${c}.webp`] = () => point(c, 'skin'); shots[`${dir}points/${c}-bone.webp`] = () => point(c, 'bone'); }
+  for (const [m, list] of Object.entries(PARTS)) list.forEach((_, k) => { shots[`${dir}meridians/${m}-${k + 1}.webp`] = () => part(m, k); });
   (window as unknown as { acu361fig: unknown }).acu361fig = { ready: true, w: W, h: H, shots: Object.keys(shots), draw: (f: string) => shots[f]() };
 }

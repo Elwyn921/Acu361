@@ -7,7 +7,7 @@ import { chineseTable, meridianLinks, renderPages } from './scripts/pages';
 
 // Builds the pages of the site:
 //   index.html, zh/index.html   the explorer and the dataset description, one page per language, both from index.html
-//   zh/LU7/, zh/LU/, zh/points/ the Chinese reference pages, and zh/points.csv (scripts/pages.ts)
+//   LU7/, LU/, points/          the reference pages, also under zh/, and zh/points.csv (scripts/pages.ts)
 //   llms.txt, robots.txt, sitemap.xml from templates/
 // {{TOKENS}} are filled from src/config.ts and from the dataset itself, so URLs, sizes, counts and the example record are
 // never typed twice. {{English|中文}} picks the text of the page's language.
@@ -29,7 +29,10 @@ const tokens: Record<string, string> = {
 for (const [p, b] of bytes) tokens[`SIZE:${p}`] = size(b);
 for (const [k, n] of Object.entries(manifest.counts)) if (typeof n === 'number') tokens[`N:${k}`] = n.toLocaleString('en-US');
 
-tokens.ZH_URLS = renderPages(points, '').map((p) => `  <url><loc>${SITE_URL}${p.path}/</loc>${p.images.map((i) => `<image:image><image:loc>${SITE_URL}${i}</image:loc></image:image>`).join('')}</url>`).join('\n');
+tokens.REF_URLS = renderPages(points, '').map((p) => {
+  const same = p.path.replace(/^zh\//, '');
+  return `  <url><loc>${SITE_URL}${p.path}/</loc>${p.images.map((i) => `<image:image><image:loc>${SITE_URL}${i}</image:loc></image:image>`).join('')}<xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}${same}/"/><xhtml:link rel="alternate" hreflang="zh-Hans" href="${SITE_URL}zh/${same}/"/></url>`;
+}).join('\n');
 
 // what differs between the two pages made from index.html. PAGE_TITLE and DESCRIPTION are what a search result shows, so
 // they start with the words people search for; ABOUT describes the dataset itself (structured data)
@@ -41,6 +44,7 @@ const page: Record<Lang, Record<string, string>> = {
     DESCRIPTION: 'See all 361 WHO acupuncture points and 14 meridians on a 3D body you can turn, with muscles, bones and nerves. Free in your browser, with coordinates in CSV and JSON.',
     ABOUT: 'Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.',
     KEYWORDS: 'acupuncture, acupoints, meridians, WHO standard acupuncture point locations, 3D anatomy, dataset, Z-Anatomy, BodyParts3D, B-cun',
+    MERIDIAN_LINKS: meridianLinks(points, 'en'),
   },
   zh: {
     LANG: 'zh', HTML_LANG: 'zh-Hans', OG_LOCALE: 'zh_CN', ROOT: '../', PAGE_URL: `${SITE_URL}zh/`, OG_IMAGE: 'og.zh.png',
@@ -49,7 +53,7 @@ const page: Record<Lang, Record<string, string>> = {
     DESCRIPTION: '在 3D 人体上转着看 361 个穴位和十四条经络，可以对照肌肉、骨骼、神经和血管。每个穴位都有准确位置图和毫米坐标，网页打开就能用，坐标表免费下载。',
     ABOUT: 'WHO 标准全部 361 个经穴（670 个点）的三维坐标，单位毫米。每个位置都是七位针灸师组成的专家组逐穴讨论后的共识，标在带七层解剖结构的开放人体模型上。在线查看 3D 穴位图，免费下载 CSV、JSON 坐标表和 GLB 人体模型。',
     KEYWORDS: '穴位三维坐标,人体穴位坐标,穴位数据集,针灸数据集,3D穴位图,3D穴位模型,人体经络穴位3D模型,穴位定位,腧穴,经络,骨度分寸,Z-Anatomy',
-    MERIDIAN_LINKS: meridianLinks(points),
+    MERIDIAN_LINKS: meridianLinks(points, 'zh'),
   },
 };
 
@@ -142,7 +146,7 @@ function acu361(): Plugin {
         if (path === '/zh/points.csv') return send('text/csv', chineseTable(points));
         const t = templates().find((x) => `/${x.name}` === path);
         if (t) return send(t.name.endsWith('.xml') ? 'application/xml' : 'text/plain', t.text);
-        const p = path.startsWith('/zh/') && renderPages(points, 'src/style.css').find((x) => `/${x.path}/` === path);
+        const p = /^\/(zh\/)?\w+\/$/.test(path) && renderPages(points, 'src/style.css').find((x) => `/${x.path}/` === path);
         return p ? send('text/html', p.html) : next();
       });
     },

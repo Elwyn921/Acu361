@@ -330,7 +330,7 @@ p code, li code, td code { background: var(--surface-2); padding: 1px 5px; borde
 .footer p { margin: 4px 0; }
 .footer .small { color: var(--muted); font-size: 12px; }
 
-/* ---------------------------------------------------------------- Chinese reference pages (scripts/pages.ts) */
+/* ---------------------------------------------------------------- reference pages (scripts/pages.ts) */
 .dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; }
 .mer-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .mer-links a { display: flex; align-items: center; gap: 10px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-solid); color: var(--ink); text-decoration: none; }
@@ -344,6 +344,7 @@ p code, li code, td code { background: var(--surface-2); padding: 1px 5px; borde
 .ref-head { margin-bottom: 24px; }
 .ref-head h1 { font-size: clamp(30px, 4vw, 42px); letter-spacing: 0; }
 .ref-code { margin-left: 14px; font: 600 0.56em/1 var(--mono); color: var(--muted); }
+.ref-name { margin-left: 6px; color: var(--ink-2); }
 .ref-sub { display: flex; align-items: center; gap: 9px; margin: 12px 0 0; color: var(--ink-2); }
 .plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0 0 30px; }
 .plates.n1 { grid-template-columns: minmax(0, 600px); }
@@ -352,6 +353,7 @@ p code, li code, td code { background: var(--surface-2); padding: 1px 5px; borde
 .plate figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
 .ref-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; align-items: start; }
 .ref-table th { width: 7.5em; font: 500 13px/1.6 var(--sans); letter-spacing: 0; text-transform: none; vertical-align: top; }
+.ref-table:lang(en) th { width: 1%; white-space: nowrap; }
 .ref-table tr:last-child th { border-bottom: 0; }
 .ref-table td { white-space: normal !important; }
 .ref-table small, .mer-table small { color: var(--muted); }
@@ -370,6 +372,7 @@ p code, li code, td code { background: var(--surface-2); padding: 1px 5px; borde
 .chips a { padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-solid); color: var(--ink); font-size: 14px; text-decoration: none; }
 .chips a:hover { border-color: var(--ink-2); }
 .chips small { margin-left: 5px; color: var(--muted); font: 500 11px var(--mono); }
+.chips:lang(en) small { font: 500 12px var(--sans); }
 .group[hidden], .chips a[hidden] { display: none; }
 
 /* ---------------------------------------------------------------- narrow screens */
@@ -459,7 +462,9 @@ html[data-figure] .topbar, html[data-figure] .skip, html[data-figure] .page, htm
 .pl b { font: 600 14px/1 var(--mono); margin-left: 5px; opacity: 0.85; }
 .here { position: absolute; width: 21px; height: 21px; margin: -10.5px 0 0 -10.5px; border-radius: 50%; background: radial-gradient(circle at 37% 33%, rgba(255, 255, 255, 0.55), transparent 45%), var(--c); box-shadow: 0 0 0 5px #fbf8f2, 0 0 0 8px #1d1b19; }
 .behind { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px dashed var(--c); background: rgba(251, 248, 242, 0.7); }
+.pl i { font: 500 15px/1 var(--sans); margin-left: 6px; opacity: 0.9; }
 .pl.bone { font: 600 23px/1.2 var(--sans); }
 .pl.own { font-size: 21px; font-weight: 600; }
 .pl.main { font: 600 38px/1.15 var(--serif); }
 .pl.main b { font-size: 25px; margin-left: 9px; }
+.pl.main i { font: 500 27px/1 var(--serif); margin-left: 10px; }
