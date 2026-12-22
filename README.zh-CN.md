@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://elwyn921.github.io/Acu361/"><b>在线三维浏览</b></a> ·
+  <a href="https://elwyn921.github.io/Acu361/zh/"><b>在线 3D 穴位图</b></a> ·
   <a href="#文件">数据</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#引用">引用</a> ·
@@ -23,14 +23,18 @@
 </p>
 
 <p align="center">
-  <a href="https://elwyn921.github.io/Acu361/">
-    <img src="docs/figures/teaser.png" alt="Acu361 人体的正面、侧面和背面，670 个穴位按经脉着色，并画出 14 条经线" width="100%">
+  <a href="https://elwyn921.github.io/Acu361/zh/">
+    <img src="docs/figures/teaser.zh.png" alt="Acu361 人体的正面、侧面和背面，670 个穴位按经脉着色，并画出 14 条经线" width="100%">
   </a>
 </p>
 
-Acu361 是 WHO 标准（《WHO 西太平洋地区标准针灸穴位定位》，2008）全部 361 个经穴的精确定位参考。七位针灸师组成的专家组逐穴讨论、交换意见，为每个穴位商定唯一的位置。每个商定的位置以毫米坐标记录在一具开放许可的解剖模型的皮肤上，这具模型是 [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) 的男性人体。模型带七层解剖结构，每个穴位下面的肌肉、骨、血管和神经都可以直接对照。数据以 CC BY-SA 4.0 发布。
+Acu361 是一份公开的穴位三维坐标数据集，收录 WHO 标准（《WHO 西太平洋地区标准针灸穴位定位》，2008）的全部 361 个经穴，共 670 个点。七位针灸师组成的专家组逐穴讨论、交换意见，为每个穴位商定唯一的位置。每个商定的位置以毫米坐标记录在一具开放许可的解剖模型的皮肤上，这具模型是 [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) 的男性人体。模型带七层解剖结构，每个穴位下面的肌肉、骨、血管和神经都可以直接对照。数据以 CC BY-SA 4.0 发布。
 
-不用安装任何东西，打开[在线三维浏览器](https://elwyn921.github.io/Acu361/)就能查看每一个穴位。
+不用安装任何东西，打开[中文网站](https://elwyn921.github.io/Acu361/zh/)就能在 3D 人体上查看每一个穴位。
+
+每个穴位还有自己的一页，有位置图、左右两侧的坐标、最近的骨和附近的穴位，例如[列缺](https://elwyn921.github.io/Acu361/zh/LU7/)、[足三里](https://elwyn921.github.io/Acu361/zh/ST36/)、[合谷](https://elwyn921.github.io/Acu361/zh/LI4/)。不知道编码可以查 [361 个穴位一览表](https://elwyn921.github.io/Acu361/zh/points/)，也可以按经脉找：
+
+[手太阴肺经](https://elwyn921.github.io/Acu361/zh/LU/) · [手阳明大肠经](https://elwyn921.github.io/Acu361/zh/LI/) · [足阳明胃经](https://elwyn921.github.io/Acu361/zh/ST/) · [足太阴脾经](https://elwyn921.github.io/Acu361/zh/SP/) · [手少阴心经](https://elwyn921.github.io/Acu361/zh/HT/) · [手太阳小肠经](https://elwyn921.github.io/Acu361/zh/SI/) · [足太阳膀胱经](https://elwyn921.github.io/Acu361/zh/BL/) · [足少阴肾经](https://elwyn921.github.io/Acu361/zh/KI/) · [手厥阴心包经](https://elwyn921.github.io/Acu361/zh/PC/) · [手少阳三焦经](https://elwyn921.github.io/Acu361/zh/TE/) · [足少阳胆经](https://elwyn921.github.io/Acu361/zh/GB/) · [足厥阴肝经](https://elwyn921.github.io/Acu361/zh/LR/) · [督脉](https://elwyn921.github.io/Acu361/zh/GV/) · [任脉](https://elwyn921.github.io/Acu361/zh/CV/)
 
 ## 概览
 
@@ -48,18 +52,18 @@ Acu361 是 WHO 标准（《WHO 西太平洋地区标准针灸穴位定位》，2
 ## 图示
 
 <p align="center">
-  <img src="docs/figures/layers.png" alt="同一具身体从皮肤到肌肉到骨，每一层上都保留穴位" width="100%">
+  <img src="docs/figures/layers.zh.png" alt="同一具身体从皮肤到肌肉到骨，每一层上都保留穴位" width="100%">
 </p>
 
 每个穴位都标在皮肤上，这具身体同时带有从肌肉到骨的深层结构。
 
 <p align="center">
-  <a href="https://elwyn921.github.io/Acu361/">
-    <img src="docs/figures/explorer.png" alt="Acu361 在线浏览器截图，选中一个穴位并打开信息卡" width="100%">
+  <a href="https://elwyn921.github.io/Acu361/zh/">
+    <img src="docs/figures/explorer.zh.png" alt="Acu361 在线浏览器截图，选中一个穴位并打开信息卡" width="100%">
   </a>
 </p>
 
-[在线浏览器](https://elwyn921.github.io/Acu361/)：按穴位码、拼音或中文名搜索，开关各解剖层，每个穴位都有自己的链接。
+[在线浏览器](https://elwyn921.github.io/Acu361/zh/)：按穴位码、拼音或中文名搜索，开关各解剖层，每个穴位都有自己的链接。
 
 ## 文件
 
@@ -115,6 +119,8 @@ df = pd.read_csv("data/points.csv")
 print(df.groupby("meridian").size())
 ```
 
+只想在 Excel 里看，可以下载网站上的[中文坐标表](https://elwyn921.github.io/Acu361/zh/points.csv)，中文表头，直接打开不会乱码。
+
 检查数据包是否完整：
 
 ```bash
@@ -156,7 +162,7 @@ python3 scripts/validate.py
   title        = {{Acu361}: Precise, Expert-Consensus Locations of the 361 {WHO} Standard Acupoints},
   author       = {Zhang, Yuyue and Reese, Timothy G and He, Yang and Zhu, Michael},
   year         = {2026},
-  version      = {1.0.1},
+  version      = {1.0.2},
   doi          = {10.5281/zenodo.24448101},
   howpublished = {\url{https://github.com/Elwyn921/Acu361}},
   note         = {Human Motion \& Molecular Health Lab, Department of Statistics, Purdue University}
@@ -167,7 +173,7 @@ GitHub 页面上的「Cite this repository」按钮会根据 [`CITATION.cff`](CI
 
 ## 许可与署名
 
-- 数据（`data/`、`schema/`）：[CC BY-SA 4.0](LICENSE)。可以使用、分享和改编，但要署名，并以同样的许可发布改编后的数据。
+- 数据（`data/`、`schema/`）和图片（`docs/figures/`、`site/public/img/`）：[CC BY-SA 4.0](LICENSE)。可以使用、分享和改编，但要署名，并以同样的许可发布改编后的数据。
 - 代码（`scripts/`、`site/`）：[MIT](LICENSE-CODE)。
 
 身体网格改编自 Z-Anatomy，后者基于 BodyParts3D：

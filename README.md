@@ -25,7 +25,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Data license: CC BY-SA 4.0" src="https://img.shields.io/badge/data-CC%20BY--SA%204.0-2f6f6a"></a>
   <a href="LICENSE-CODE"><img alt="Code license: MIT" src="https://img.shields.io/badge/code-MIT-2f6f6a"></a>
-  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-555">
+  <img alt="Version 1.0.2" src="https://img.shields.io/badge/version-1.0.2-555">
   <a href="https://doi.org/10.5281/zenodo.24448101"><img alt="DOI: 10.5281/zenodo.24448101" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24448101.svg"></a>
 </p>
 
@@ -37,7 +37,9 @@
 
 Acu361 is a precise reference for the locations of the 361 WHO standard acupoints (*WHO Standard Acupuncture Point Locations in the Western Pacific Region*, 2008). A panel of seven acupuncturists went through the points one by one, discussed each, and agreed on a single location for it. Each agreed location is recorded as a millimetre coordinate on the skin of an openly licensed anatomical model, the [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) male body. The body has seven anatomical layers, so every point can be read against the muscles, bones, vessels and nerves beneath it. The data are released under CC BY-SA 4.0.
 
-You can browse every point in the [online 3D explorer](https://elwyn921.github.io/Acu361/) without installing anything.
+You can browse every point in the [online 3D explorer](https://elwyn921.github.io/Acu361/) without installing anything. The [Chinese edition](https://elwyn921.github.io/Acu361/zh/) also has a page for each acupoint, with pictures, coordinates and neighbouring points.
+
+**中文**：WHO 标准全部 361 个穴位的三维坐标，附 3D 穴位图。请看[中文说明](README.zh-CN.md)和[中文网站](https://elwyn921.github.io/Acu361/zh/)。
 
 ## At a glance
 
@@ -163,7 +165,7 @@ If you use Acu361, please cite it:
   title        = {{Acu361}: Precise, Expert-Consensus Locations of the 361 {WHO} Standard Acupoints},
   author       = {Zhang, Yuyue and Reese, Timothy G and He, Yang and Zhu, Michael},
   year         = {2026},
-  version      = {1.0.1},
+  version      = {1.0.2},
   doi          = {10.5281/zenodo.24448101},
   howpublished = {\url{https://github.com/Elwyn921/Acu361}},
   note         = {Human Motion \& Molecular Health Lab, Department of Statistics, Purdue University}
@@ -174,7 +176,7 @@ GitHub's "Cite this repository" button gives the same reference in other formats
 
 ## License and attribution
 
-- Data (`data/`, `schema/`): [CC BY-SA 4.0](LICENSE). You may use, share and adapt the data as long as you give credit and release adaptations under the same license.
+- Data (`data/`, `schema/`) and pictures (`docs/figures/`, `site/public/img/`): [CC BY-SA 4.0](LICENSE). You may use, share and adapt the data as long as you give credit and release adaptations under the same license.
 - Code (`scripts/`, `site/`): [MIT](LICENSE-CODE).
 
 The body is adapted from Z-Anatomy, which is based on BodyParts3D:

@@ -1,6 +1,6 @@
 {
   "dataset": "Acu361",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "title": "Acu361: precise, expert-consensus locations of the 361 WHO standard acupoints",
   "license": {
     "data": "CC-BY-SA-4.0 (data/, schema/; see LICENSE)",
@@ -38,7 +38,7 @@
     },
     "meridians": 14,
     "meridian_segments": 66,
-    "meridian_samples": 10894,
+    "meridian_samples": 10864,
     "rulers": 27,
     "ruler_instances": 31,
     "ruler_landmarks": 19,
@@ -60,9 +60,9 @@
     {"path": "data/body/organ.glb", "bytes": 6978352, "sha256": "24663705fbb53c22537199e199be6ba38944b2dcb7e6d710e723ef10edf27985"},
     {"path": "data/body/skin.glb", "bytes": 1290124, "sha256": "80957317899b2ba9c037ca42eb5cb6a09a0629599f49f1e1773e893400c8e517"},
     {"path": "data/body/vessel.glb", "bytes": 5654488, "sha256": "a222820b3a3678d69f7c9dae9f08727372cc8eee393a0dc0270237611795ead5"},
-    {"path": "data/meridians.json", "bytes": 295985, "sha256": "fcf108aaccc4e21c90cd630ee7ab71e9a60c96a82b7b4526135f25a22576bb25"},
-    {"path": "data/points.csv", "bytes": 49274, "sha256": "e4cc6be4e95f722e38f30d609712ec57cfaf8a6523bc6bc8f7652f71410426a7"},
-    {"path": "data/points.json", "bytes": 149742, "sha256": "245ea3b2a3584c699f5070b241d0538b7c792a79ffb92544a09c64c75ae64985"},
-    {"path": "data/rulers.json", "bytes": 34489, "sha256": "c930ffaacb3e1b9b5b1ef4d4ac97b77d4d959ee6a122de960501fb072deb6351"}
+    {"path": "data/meridians.json", "bytes": 295249, "sha256": "ef11b4d42f6dfe9babbefef210370e9c0afd63aa095891d1ef2feb5c3a84f75b"},
+    {"path": "data/points.csv", "bytes": 49276, "sha256": "5ff1436b480ac3061c17423d85dce0dc306c546c9093bf5ae142293612817641"},
+    {"path": "data/points.json", "bytes": 149744, "sha256": "08c47d3bf9629dc56f99e4d9befeafda6792f1c3e2d61eec90fd013be9a6204c"},
+    {"path": "data/rulers.json", "bytes": 34489, "sha256": "e4bb1d407ef00787f65e45c864edc6d0021c70f625666258d8e6f0960cc0b3ef"}
   ]
 }

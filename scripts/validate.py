@@ -574,7 +574,7 @@ def main():
         dn[:] = [d for d in dn if not d.startswith('.') and d != '__pycache__']
         for n in sorted(fn):
             fp = os.path.join(dp, n); rel = os.path.relpath(fp, root).replace(os.sep, '/')
-            if n.startswith('.'): continue
+            if n.startswith('.') or n.endswith('.webp'): continue  # .webp: picture data only
             if n.endswith('.glb'):
                 text = glbs[n[:-4]].json_text if dp == D('data', 'body') and n[:-4] in glbs else GLB(fp).json_text
                 rel += ' (JSON chunk)'

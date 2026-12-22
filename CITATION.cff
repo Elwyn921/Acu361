@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this dataset, please cite it as below."
 type: dataset
 title: "Acu361: precise, expert-consensus locations of the 361 WHO standard acupoints"
-version: 1.0.1
-date-released: 2026-11-24
+version: 1.0.2
+date-released: 2026-12-21
 license: CC-BY-SA-4.0
 doi: 10.5281/zenodo.24448101
 repository-code: "https://github.com/Elwyn921/Acu361"
@@ -27,6 +27,8 @@ keywords:
   - 3D anatomy
   - Z-Anatomy
   - BodyParts3D
+  - 穴位三维坐标
+  - 针灸数据集
 authors:
   - family-names: Zhang
     given-names: Yuyue
