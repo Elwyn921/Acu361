@@ -1,13 +1,20 @@
 import { defineConfig, type Plugin } from 'vite';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { REPO_URL, SITE_URL, VERSION, YEAR, TITLE, CONTACT_EMAIL, LAB_URL } from './src/config';
+import { REPO_URL, SITE_URL, VERSION, YEAR, TITLE, TITLE_ZH, CONTACT_EMAIL, LAB_URL } from './src/config';
+import type { Point } from './src/data';
+import { chineseTable, meridianLinks, renderPages } from './scripts/pages';
 
-// Fills {{TOKENS}} in index.html and in templates/* (llms.txt, robots.txt, sitemap.xml) from src/config.ts and from
-// the dataset itself, so URLs, sizes and the example record are never typed twice.
+// Builds the pages of the site:
+//   index.html, zh/index.html   the explorer and the dataset description, one page per language, both from index.html
+//   zh/LU7/, zh/LU/, zh/points/ the Chinese reference pages, and zh/points.csv (scripts/pages.ts)
+//   llms.txt, robots.txt, sitemap.xml from templates/
+// {{TOKENS}} are filled from src/config.ts and from the dataset itself, so URLs, sizes, counts and the example record are
+// never typed twice. {{English|中文}} picks the text of the page's language.
+type Lang = 'en' | 'zh';
 const root = resolve(__dirname, '..');
 const manifest = JSON.parse(readFileSync(resolve(root, 'data/manifest.json'), 'utf8'));
-const points = JSON.parse(readFileSync(resolve(root, 'data/points.json'), 'utf8')).points as { id: string; pos: number[]; nearest_bone: string; bone_distance_mm: number }[];
+const points = JSON.parse(readFileSync(resolve(root, 'data/points.json'), 'utf8')).points as Point[];
 const size = (b: number) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
 const bytes = new Map<string, number>(manifest.files.map((f: { path: string; bytes: number }) => [f.path, f.bytes]));
 const lu7 = points.find((p) => p.id === 'LU7_L')!;
@@ -20,24 +27,45 @@ const tokens: Record<string, string> = {
   'SIZE:data/manifest.json': size(readFileSync(resolve(root, 'data/manifest.json')).length),
 };
 for (const [p, b] of bytes) tokens[`SIZE:${p}`] = size(b);
+for (const [k, n] of Object.entries(manifest.counts)) if (typeof n === 'number') tokens[`N:${k}`] = n.toLocaleString('en-US');
+
+tokens.ZH_URLS = renderPages(points, '').map((p) => `  <url><loc>${SITE_URL}${p.path}/</loc>${p.images.map((i) => `<image:image><image:loc>${SITE_URL}${i}</image:loc></image:image>`).join('')}</url>`).join('\n');
+
+// what differs between the two pages made from index.html
+const page: Record<Lang, Record<string, string>> = {
+  en: {
+    LANG: 'en', HTML_LANG: 'en', OG_LOCALE: 'en_US', ROOT: '', PAGE_URL: SITE_URL, PAGE_TITLE: TITLE, OG_IMAGE: 'og.png',
+    OG_ALT: 'The Acu361 body from the front with 670 acupoints coloured by meridian',
+    DESCRIPTION: 'Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.',
+    KEYWORDS: 'acupuncture, acupoints, meridians, WHO standard acupuncture point locations, 3D anatomy, dataset, Z-Anatomy, BodyParts3D, B-cun',
+  },
+  zh: {
+    LANG: 'zh', HTML_LANG: 'zh-Hans', OG_LOCALE: 'zh_CN', ROOT: '../', PAGE_URL: `${SITE_URL}zh/`, OG_IMAGE: 'og.zh.png',
+    PAGE_TITLE: 'Acu361：361 个标准穴位的三维坐标数据集，在线 3D 穴位图',
+    OG_ALT: 'Acu361 人体正面，670 个穴位点按经脉着色',
+    DESCRIPTION: 'WHO 标准全部 361 个经穴（670 个点）的三维坐标，单位毫米。每个位置都是七位针灸师组成的专家组逐穴讨论后的共识，标在带七层解剖结构的开放人体模型上。在线查看 3D 穴位图，免费下载 CSV、JSON 坐标表和 GLB 人体模型。',
+    KEYWORDS: '穴位三维坐标,人体穴位坐标,穴位数据集,针灸数据集,3D穴位图,3D穴位模型,人体经络穴位3D模型,穴位定位,腧穴,经络,骨度分寸,Z-Anatomy',
+    MERIDIAN_LINKS: meridianLinks(points),
+  },
+};
 
 const authors = ['Yuyue Zhang', 'Timothy G Reese', 'Yang He', 'Michael Zhu'];
 const lab = { '@type': 'Organization', name: 'Human Motion & Molecular Health Lab, Department of Statistics, Purdue University', url: LAB_URL };
-const jsonLd = {
+const jsonLd = (lang: Lang) => ({
   '@context': 'https://schema.org',
   '@type': 'Dataset',
-  name: TITLE,
-  alternateName: 'Acu361',
-  description: 'Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.',
-  url: SITE_URL,
-  sameAs: [REPO_URL, 'https://doi.org/10.5281/zenodo.24448101', 'https://huggingface.co/datasets/EWAN921/Acu361'],
+  name: lang === 'zh' ? TITLE_ZH : TITLE,
+  alternateName: lang === 'zh' ? ['Acu361', TITLE] : ['Acu361', TITLE_ZH],
+  description: page[lang].DESCRIPTION,
+  url: page[lang].PAGE_URL,
+  sameAs: [...(lang === 'zh' ? [SITE_URL] : []), REPO_URL, 'https://doi.org/10.5281/zenodo.24448101', 'https://huggingface.co/datasets/EWAN921/Acu361'],
   identifier: 'https://doi.org/10.5281/zenodo.24448101',
   version: VERSION,
   datePublished: '2026-11-22',
-  inLanguage: 'en',
+  inLanguage: page[lang].HTML_LANG,
   isAccessibleForFree: true,
   license: 'https://creativecommons.org/licenses/by-sa/4.0/',
-  keywords: ['acupuncture', 'acupoints', 'meridians', 'WHO standard acupuncture point locations', '3D anatomy', 'human body model', 'Z-Anatomy', 'BodyParts3D', 'B-cun', 'proportional bone measurement', 'dataset'],
+  keywords: lang === 'zh' ? page.zh.KEYWORDS.split(',') : ['acupuncture', 'acupoints', 'meridians', 'WHO standard acupuncture point locations', '3D anatomy', 'human body model', 'Z-Anatomy', 'BodyParts3D', 'B-cun', 'proportional bone measurement', 'dataset'],
   creator: authors.map((name, i) => ({ '@type': 'Person', name, affiliation: lab, ...(i === 0 ? { email: CONTACT_EMAIL } : {}) })),
   publisher: lab,
   maintainer: { '@type': 'Person', name: authors[0], email: CONTACT_EMAIL },
@@ -60,30 +88,55 @@ const jsonLd = {
     { '@type': 'Book', name: 'WHO Standard Acupuncture Point Locations in the Western Pacific Region', isbn: '978-92-9061-248-7', datePublished: '2008', publisher: { '@type': 'Organization', name: 'World Health Organization Regional Office for the Western Pacific' } },
   ],
   citation: `Zhang Y, Reese TG, He Y, Zhu M. ${TITLE}. Version ${VERSION}. ${YEAR}. ${REPO_URL}`,
-};
-tokens.JSON_LD = JSON.stringify(jsonLd, null, 1).replace(/</g, '\\u003c');
+});
+for (const l of ['en', 'zh'] as Lang[]) page[l].JSON_LD = JSON.stringify(jsonLd(l), null, 1).replace(/</g, '\\u003c');
 
-function fill(text: string, file: string) {
-  return text.replace(/\{\{([A-Za-z0-9_:/.]+)\}\}/g, (m, k: string) => {
-    if (!(k in tokens)) throw new Error(`${file}: unknown token ${m}`);
-    return tokens[k];
-  });
+function fill(text: string, file: string, lang: Lang = 'en') {
+  const all: Record<string, string> = { ...tokens, ...page[lang] };
+  return text.replace(/\{\{([^{}|]+)\|([^{}|]+)\}\}/g, (_, en: string, zh: string) => (lang === 'zh' ? zh : en))
+    .replace(/\{\{([A-Za-z0-9_:/.]+)\}\}/g, (m, k: string) => {
+      if (!(k in all)) throw new Error(`${file}: unknown token ${m}`);
+      return all[k];
+    });
+}
+// index.html holds both languages: drop the elements of the other one, unwrap the spans of this one
+function localize(html: string, lang: Lang) {
+  const other = `<(\\w+)(?: [^>]*)? data-l="${lang === 'zh' ? 'en' : 'zh'}"[^>]*>(?:(?!</\\1>)[\\s\\S])*</\\1>`;
+  return html.replace(new RegExp(`^[ \\t]*${other}[ \\t]*\\n`, 'gm'), '').replace(new RegExp(other, 'g'), '')
+    .replace(new RegExp(`<span data-l="${lang}">((?:(?!</span>)[\\s\\S])*)</span>`, 'g'), '$1').replaceAll(` data-l="${lang}"`, '');
 }
 
 function acu361(): Plugin {
-  const tdir = resolve(__dirname, 'templates');
+  const source = resolve(__dirname, 'index.html'), zhPage = resolve(__dirname, 'zh/index.html'), tdir = resolve(__dirname, 'templates');
   const templates = () => readdirSync(tdir).map((n) => ({ name: n, text: fill(readFileSync(resolve(tdir, n), 'utf8'), n) }));
   return {
-    name: 'acu361-tokens',
-    transformIndexHtml: { order: 'pre', handler: (html) => fill(html, 'index.html') },
-    generateBundle() { for (const t of templates()) this.emitFile({ type: 'asset', fileName: t.name, source: t.text }); },
+    name: 'acu361-pages',
+    // zh/index.html is not a file: it is index.html in the other language
+    resolveId: (id) => (id === zhPage ? id : null),
+    load: (id) => (id === zhPage ? readFileSync(source, 'utf8') : null),
+    transformIndexHtml: { order: 'pre', handler: (html, ctx) => { const lang = ctx.path.startsWith('/zh/') ? 'zh' : 'en'; return fill(localize(html, lang), 'index.html', lang); } },
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        for (const t of templates()) this.emitFile({ type: 'asset', fileName: t.name, source: t.text });
+        this.emitFile({ type: 'asset', fileName: 'zh/points.csv', source: chineseTable(points) });
+        const css = Object.keys(bundle).find((f) => f.endsWith('.css'))!;
+        for (const p of renderPages(points, css)) {
+          for (const f of p.images) if (!existsSync(resolve(__dirname, 'public', f))) throw new Error(`${p.path}: public/${f} is missing, run \`pnpm figures plates\``);
+          this.emitFile({ type: 'asset', fileName: `${p.path}/index.html`, source: p.html });
+        }
+      },
+    },
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const name = (req.url || '').split('?')[0].replace(/^\//, '');
-        const t = templates().find((x) => x.name === name);
-        if (!t) return next();
-        res.setHeader('Content-Type', name.endsWith('.xml') ? 'application/xml' : 'text/plain; charset=utf-8');
-        res.end(t.text);
+      server.middlewares.use(async (req, res, next) => {
+        const path = (req.url || '').split('?')[0];
+        const send = (type: string, text: string) => { res.setHeader('Content-Type', `${type}; charset=utf-8`); res.end(text); };
+        if (path === '/zh/') return send('text/html', await server.transformIndexHtml('/zh/index.html', readFileSync(source, 'utf8')));
+        if (path === '/zh/points.csv') return send('text/csv', chineseTable(points));
+        const t = templates().find((x) => `/${x.name}` === path);
+        if (t) return send(t.name.endsWith('.xml') ? 'application/xml' : 'text/plain', t.text);
+        const p = path.startsWith('/zh/') && renderPages(points, 'src/style.css').find((x) => `/${x.path}/` === path);
+        return p ? send('text/html', p.html) : next();
       });
     },
   };
@@ -101,7 +154,10 @@ export default defineConfig({
     chunkSizeWarningLimit: 900,
     minify: 'terser',
     terserOptions: { format: { comments: /^!|@license/ } },
-    rollupOptions: { output: { manualChunks: { three: ['three'] } } },
+    rollupOptions: {
+      input: [resolve(__dirname, 'index.html'), resolve(__dirname, 'zh/index.html')],
+      output: { manualChunks: { three: ['three'] } },
+    },
   },
   server: { port: 5361 },
   preview: { port: 4361 },

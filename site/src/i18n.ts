@@ -1,5 +1,5 @@
-// Interface strings of the explorer. The static page text lives in index.html in both languages
-// (elements marked data-l="en" / data-l="zh"; CSS shows one set).
+// Interface strings of the explorer. The page text lives in index.html in both languages (elements marked data-l="en" /
+// data-l="zh"); the build makes one page per language from it and sets <html data-lang>.
 export type Lang = 'en' | 'zh';
 
 const S = {
@@ -74,24 +74,6 @@ const S = {
 };
 export type Strings = typeof S.en;
 
-let lang: Lang = 'en';
-const listeners = new Set<(l: Lang) => void>();
-
-export function initLang(): Lang {
-  const q = new URLSearchParams(location.search).get('lang');
-  let saved: string | null = null;
-  try { saved = localStorage.getItem('acu361.lang'); } catch { /* storage unavailable */ }
-  const pick = q === 'zh' || q === 'en' ? q : saved === 'zh' || saved === 'en' ? saved : 'en';
-  setLang(pick as Lang, false);
-  return lang;
-}
-export function setLang(l: Lang, persist = true) {
-  lang = l;
-  document.documentElement.lang = l === 'zh' ? 'zh-Hans' : 'en';
-  document.documentElement.dataset.lang = l;
-  if (persist) { try { localStorage.setItem('acu361.lang', l); } catch { /* storage unavailable */ } }
-  for (const f of listeners) f(l);
-}
+const lang: Lang = document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
 export const getLang = () => lang;
 export const t = (): Strings => S[lang] as Strings;
-export const onLang = (f: (l: Lang) => void) => { listeners.add(f); };

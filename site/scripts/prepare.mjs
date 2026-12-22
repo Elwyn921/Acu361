@@ -172,17 +172,44 @@ async function main() {
   }
   const inBox = (p, m) => p.every((v, c) => v >= gb.lo[c] - m && v <= gb.hi[c] + m);
   const REACH = 30, OUT = 0.9;
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  // the garment cut by the mid-sagittal plane (x = 0), as segments
+  const seam = [];
+  for (let t = 0; t < garment.F.length / 3; t++) {
+    const v = gGrid.tri(t), q = [];
+    for (const [a, b] of [[v[0], v[1]], [v[1], v[2]], [v[2], v[0]]]) {
+      if ((a[0] < 0) === (b[0] < 0)) continue;
+      const s = a[0] / (a[0] - b[0]); q.push([0, a[1] + s * (b[1] - a[1]), a[2] + s * (b[2] - a[2])]);
+    }
+    if (q.length === 2) seam.push(q);
+  }
+  function closestOnSeam(p) {
+    let best = null;
+    for (const [a, b] of seam) {
+      const ey = b[1] - a[1], ez = b[2] - a[2], l = ey * ey + ez * ez || 1e-12;
+      const s = Math.min(1, Math.max(0, ((p[1] - a[1]) * ey + (p[2] - a[2]) * ez) / l));
+      const q = [0, a[1] + s * ey, a[2] + s * ez], d = Math.hypot(q[1] - p[1], q[2] - p[2]);
+      if (!best || d < best.d) best = { d, q };
+    }
+    return best;
+  }
+  // A covered point goes to the nearest spot of the garment, so that it does not move sideways when seen straight on.
+  // (Following the skin normal instead carries it to the side wherever the skin turns inward, as in the natal cleft.)
   function lift(p) {
     if (!inBox(p, 2)) return null;
     const near = gridO.closest(p, 4); if (!near) return null;
     const n = gridO.normal(near.t);
-    const o = [p[0] - n[0] * 0.5, p[1] - n[1] * 0.5, p[2] - n[2] * 0.5];
-    let d = n, hs = gGrid.hits(o, n, REACH);
-    // in the crotch the skin normal runs sideways along the crease (CV1): cast downward onto the garment instead
-    if (!hs.length && Math.abs(p[0]) < 40 && p[1] < 800) { d = [0, -1, 0]; hs = gGrid.hits(p, d, REACH); o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; }
-    if (!hs.length) return null;
-    const s = Math.max(...hs) + OUT;
-    return [o[0] + d[0] * s, o[1] + d[1] * s, o[2] + d[2] * s].map((v) => +v.toFixed(2));
+    // covered: the garment lies ahead along the skin normal or, in the crotch, straight below
+    if (!gGrid.hits([p[0] - n[0] * 0.5, p[1] - n[1] * 0.5, p[2] - n[2] * 0.5], n, REACH).length
+      && !(Math.abs(p[0]) < 40 && p[1] < 800 && gGrid.hits(p, [0, -1, 0], REACH).length)) return null;
+    let c = gGrid.closest(p, REACH); if (!c) return null;
+    // where the garment bridges a gap (cleft, crotch), points of the midline stay on it
+    const mid = Math.abs(p[0]) < 2 && c.d > 3; if (mid) c = closestOnSeam(p);
+    const u = [mid ? 0 : (c.q[0] - p[0]) / (c.d || 1), (c.q[1] - p[1]) / (c.d || 1), (c.q[2] - p[2]) / (c.d || 1)];
+    if (c.d > 0.3 && dot(u, n) < -0.2) return null; // the skin is outside the garment here
+    let w = mid ? u : gGrid.normal(c.t); if (dot(w, c.d > 1 ? u : n) < 0) w = [-w[0], -w[1], -w[2]]; // outward
+    let s = 0; for (const h of gGrid.hits(c.q, w, 4).sort((a, b) => a - b)) if (h > s + 0.01 && h - s < 1.5) s = h; // folded hem: outer layer
+    return c.q.map((v, i) => +(v + w[i] * (s + OUT)).toFixed(2));
   }
   const liftedPoints = {};
   for (const p of points) { const q = lift(p.pos); if (q) liftedPoints[p.id] = q; }
@@ -202,7 +229,7 @@ async function main() {
   });
   console.log(`  garment: ${Object.keys(liftedPoints).length} points and ${nSamples} line samples shown on its surface (max offset ${Math.max(...moved).toFixed(1)} mm)`);
   await fs.writeFile(path.join(OUT_BODY, 'lift.json'), JSON.stringify({
-    description: 'Display only: points and meridian samples covered by the display garment, moved outward along the skin normal onto the outer garment surface. Coordinates in data/ are unchanged.',
+    description: 'Display only: points and meridian samples covered by the display garment, moved to the nearest spot on the outer garment surface. Coordinates in data/ are unchanged.',
     points: liftedPoints, lines: liftedLines,
   }));
 

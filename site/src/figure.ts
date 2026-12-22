@@ -1,10 +1,11 @@
 // Figure mode (?figure=teaser|layers|og): fixed layouts rendered with the explorer's own scene and colours, for
-// scripts/make_figures.mjs. One canvas; every panel is a scissored orthographic view.
+// scripts/make_figures.mjs. One canvas; every panel is a scissored orthographic view. zh/?figure=... letters it in Chinese.
 import * as THREE from 'three';
 import { loadAtlas } from './data';
 import { Viewer, BODY_CENTER, BODY_HEIGHT } from './viewer/viewer';
 import { MERIDIANS, meridianName, type LayerId } from './palette';
-import { TITLE } from './config';
+import { TITLE, TITLE_ZH } from './config';
+import { getLang } from './i18n';
 
 interface Panel { el: HTMLElement; dir: THREE.Vector3; layers: LayerId[]; lines: boolean }
 
@@ -13,6 +14,7 @@ const html = (tag: string, cls: string, style: string, text = '') => {
 };
 
 export async function runFigure(name: string) {
+  const lang = getLang(), zh = lang === 'zh';
   const W = 1200, H = name === 'og' ? 630 : name === 'layers' ? 640 : 660;
   const bg = name === 'og' ? '#f3eee5' : '#ffffff';
   const fig = html('div', 'fig', `width:${W}px;height:${H}px;--fig-bg:${bg}`);
@@ -40,21 +42,21 @@ export async function runFigure(name: string) {
 
   if (name === 'teaser') {
     const pw = 330, top = 18, ph = 590;
-    ([['Anterior', front], ['Left lateral', left], ['Posterior', back]] as [string, THREE.Vector3][]).forEach(([t, d], i) => {
+    ([[zh ? '正面' : 'Anterior', front], [zh ? '左侧面' : 'Left lateral', left], [zh ? '背面' : 'Posterior', back]] as [string, THREE.Vector3][]).forEach(([t, d], i) => {
       panels.push({ el: box(14 + i * pw, top, pw, ph), dir: d, layers: ['skin'], lines: true });
       cap(14 + i * pw, top + ph + 8, pw, t);
     });
-    fig.append(html('div', 'cap', 'left:1022px;top:96px;text-align:left;font-size:13px;color:#81796e', 'Meridians'));
+    fig.append(html('div', 'cap', 'left:1022px;top:96px;text-align:left;font-size:13px;color:#81796e', zh ? '经脉' : 'Meridians'));
     const lg = html('div', 'legend', 'left:1022px;top:124px;grid-template-columns:1fr;');
-    lg.innerHTML = MERIDIANS.map((m) => `<div><i style="background:${m.color}"></i><b>${m.code}</b>${meridianName(m.code, 'en').replace(' Meridian', '')}</div>`).join('');
+    lg.innerHTML = MERIDIANS.map((m) => `<div><i style="background:${m.color}"></i><b>${m.code}</b>${meridianName(m.code, lang).replace(' Meridian', '')}</div>`).join('');
     fig.append(lg);
   } else if (name === 'layers') {
     const pw = 294, top = 14, ph = 566;
     const specs: [string, string, LayerId[], boolean][] = [
-      ['Skin', '670 points, 14 meridian lines', ['skin'], true],
-      ['Muscles', '670 points', ['muscle'], false],
-      ['Organs, vessels, nerves', '670 points', ['bone', 'organ', 'vessel', 'nerve'], false],
-      ['Bones, ligaments', '670 points', ['bone', 'ligament'], false],
+      [zh ? '皮肤' : 'Skin', zh ? '670 个点，14 条经线' : '670 points, 14 meridian lines', ['skin'], true],
+      [zh ? '肌肉' : 'Muscles', zh ? '670 个点' : '670 points', ['muscle'], false],
+      [zh ? '内脏、血管、神经' : 'Organs, vessels, nerves', zh ? '670 个点' : '670 points', ['bone', 'organ', 'vessel', 'nerve'], false],
+      [zh ? '骨骼、韧带' : 'Bones, ligaments', zh ? '670 个点' : '670 points', ['bone', 'ligament'], false],
     ];
     specs.forEach(([t, sub, layers, lines], i) => {
       panels.push({ el: box(12 + i * pw, top, pw, ph), dir: three4, layers, lines });
@@ -63,9 +65,9 @@ export async function runFigure(name: string) {
   } else if (name === 'og') {
     panels.push({ el: box(700, 12, 480, 606), dir: new THREE.Vector3(0.3, 0.03, 1).normalize(), layers: ['skin'], lines: true });
     fig.append(html('div', 'ftitle', 'left:64px;top:96px;width:600px;font-size:78px;line-height:1;font-weight:600;letter-spacing:-0.01em', 'Acu361'));
-    fig.append(html('div', 'ftitle', 'left:64px;top:194px;width:600px;font-size:33px;line-height:1.24;color:#3d3832', TITLE.replace(/^Acu361: /, '')));
+    fig.append(html('div', 'ftitle', 'left:64px;top:194px;width:600px;font-size:33px;line-height:1.24;color:#3d3832', (zh ? TITLE_ZH.replace('的', '的<br>') : TITLE).replace(/^Acu361[:：] ?/, '')));
     fig.append(html('div', 'cap', 'left:64px;top:372px;width:600px;text-align:left;font-size:20px;line-height:1.6;color:#4a443c;letter-spacing:0',
-      '361 point codes · 670 points · 14 meridians<br>7 anatomical layers · coordinates in mm'));
+      zh ? '361 个穴位 · 670 个点 · 十四经<br>7 个解剖层 · 坐标单位毫米' : '361 point codes · 670 points · 14 meridians<br>7 anatomical layers · coordinates in mm'));
     const sw = html('div', 'legend', 'left:64px;top:470px;display:flex;gap:7px');
     sw.innerHTML = MERIDIANS.map((m) => `<i style="background:${m.color};width:14px;height:14px"></i>`).join('');
     fig.append(sw);

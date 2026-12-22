@@ -82,7 +82,7 @@ export class SearchBox {
       ? this.items.map((c, i) => {
         const m = MERIDIAN.get(c.meridian)!;
         return `<li role="option" id="sr-${i}" data-i="${i}" aria-selected="${i === this.active}"><span class="dot" style="background:${m.color}"></span>` +
-          `<span class="code">${hl(c.code, q)}</span><span class="nm">${hl(c.pinyin, q)}<i lang="zh-Hans">${hl(c.zh, q)}</i></span><span class="mer">${zh ? m.zh : m.code}</span></li>`;
+          `<span class="code">${hl(c.code, q)}</span><span class="nm">${zh ? `${hl(c.zh, q)}<i>${hl(c.pinyin, q)}</i>` : `${hl(c.pinyin, q)}<i lang="zh-Hans">${hl(c.zh, q)}</i>`}</span><span class="mer">${zh ? m.zh : m.code}</span></li>`;
       }).join('')
       : `<li class="empty" role="option" aria-disabled="true">${esc(t().noResults)}</li>`;
     this.list.hidden = false;

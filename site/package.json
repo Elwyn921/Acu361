@@ -1,7 +1,7 @@
 {
   "name": "acu361-site",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Website and 3D explorer of the Acu361 dataset",
   "license": "MIT",
   "type": "module",
@@ -10,7 +10,7 @@
     "dev": "node scripts/prepare.mjs --if-missing && vite",
     "build": "node scripts/prepare.mjs --if-missing && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "figures": "node scripts/make_figures.mjs",
+    "figures": "node scripts/prepare.mjs --if-missing && node scripts/make_figures.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

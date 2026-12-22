@@ -2,18 +2,23 @@
 
 > {{TITLE}}. Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers. With surface lines of the 14 meridians, the 27 WHO proportional bone measurements in B-cun, and the body itself in seven anatomical layers. Data CC BY-SA 4.0, code MIT. Version {{VERSION}}.
 
-- Website and 3D explorer: {{SITE_URL}}
+- Website and 3D explorer: {{SITE_URL}} (English), {{SITE_URL}}zh/ (中文)
 - Repository (all files, schemas, validator): {{REPO_URL}}
 - DOI (all versions): https://doi.org/10.5281/zenodo.24448101
 - Hugging Face mirror: https://huggingface.co/datasets/EWAN921/Acu361
 - Authors: Yuyue Zhang (corresponding, {{CONTACT_EMAIL}}), Timothy G Reese, Yang He, Michael Zhu; Human Motion & Molecular Health Lab, Department of Statistics, Purdue University ({{LAB_URL}})
 - A point can be linked directly: {{SITE_URL}}#LU7_L opens the explorer at Lieque (LU7), left side.
+- Every point has a page in Chinese with two pictures, its coordinates, the nearest bone and its neighbours: {{SITE_URL}}zh/LU7/ (put any WHO code in place of LU7). Every meridian has one too: {{SITE_URL}}zh/LU/. All 361 points are listed at {{SITE_URL}}zh/points/.
+
+## 中文说明
+
+Acu361 是 WHO 标准全部 361 个经穴（670 个点）的三维坐标数据集，单位毫米。每个位置都是七位针灸师组成的专家组逐穴讨论后的共识，标在一具带七层解剖结构的开放人体模型的皮肤上。数据还包括十四经的体表线、WHO 的 27 条骨度分寸，以及人体模型本身。数据采用 CC BY-SA 4.0，代码采用 MIT，免费下载。中文网站是 {{SITE_URL}}zh/ ，361 个穴位各有一页，例如列缺是 {{SITE_URL}}zh/LU7/ ，天池是 {{SITE_URL}}zh/PC1/ 。
 
 ## Data files
 
 - [points.json]({{SITE_URL}}data/points.json): 670 points (309 bilateral codes x 2 + 52 midline codes). The header holds the frame, counts and field descriptions; `points` is a list of records.
 - [points.csv]({{SITE_URL}}data/points.csv): the same table as CSV; columns id, code, side, meridian, index, name_pinyin, name_zh, x_mm, y_mm, z_mm, nearest_bone, bone_distance_mm.
-- [meridians.json]({{SITE_URL}}data/meridians.json): surface lines of the 14 meridians on the skin, 66 segments, 10,894 samples about every 4 mm, offset 1.2 mm outward from the skin. Body-surface course only.
+- [meridians.json]({{SITE_URL}}data/meridians.json): surface lines of the 14 meridians on the skin, 66 segments, {{N:meridian_samples}} samples about every 4 mm, offset 1.2 mm outward from the skin. Body-surface course only.
 - [rulers.json]({{SITE_URL}}data/rulers.json): 27 proportional bone (skeletal) measurements in B-cun, 31 instances on the body (each with ends a, b in mm and the straight length), 19 derived landmarks.
 - [manifest.json]({{SITE_URL}}data/manifest.json): counts, frame, size and SHA-256 of every file.
 - Body: {{REPO_URL}}/tree/main/data/body holds skin, muscle, bone, ligament, organ, vessel, nerve as glTF 2.0 binary (.glb), 2,812 objects named with Z-Anatomy object names, no materials.

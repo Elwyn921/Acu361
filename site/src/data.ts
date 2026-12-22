@@ -27,8 +27,9 @@ export interface Atlas {
   body: BodyIndex;
 }
 
-const base = import.meta.env.BASE_URL;
-export const url = (p: string) => `${base}${p}`;
+// the Chinese page lives one folder down (zh/); <html data-root> leads back to the site root
+const base = new URL(import.meta.env.BASE_URL, new URL(document.documentElement.dataset.root || './', location.href));
+export const url = (p: string) => new URL(p, base).href;
 
 async function json<T>(p: string): Promise<T> {
   const r = await fetch(url(p));

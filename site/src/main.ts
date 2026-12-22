@@ -1,8 +1,8 @@
 import './style.css';
-import { initLang } from './i18n';
 import { loadAtlas, url } from './data';
 import { Viewer } from './viewer/viewer';
 import { Explorer, bindChrome } from './ui/explorer';
+import { getLang } from './i18n';
 
 function webglOK() {
   try {
@@ -14,7 +14,7 @@ function webglOK() {
 function showFallback() {
   const f = document.getElementById('fallback')!;
   const img = document.getElementById('fallback-img') as HTMLImageElement;
-  img.src = url('img/teaser.png');
+  img.src = url(getLang() === 'zh' ? 'img/teaser.zh.png' : 'img/teaser.png');
   f.hidden = false;
   document.getElementById('loading')?.classList.add('done');
   document.getElementById('gl')!.style.display = 'none';
@@ -47,7 +47,7 @@ async function explorer() {
   (window as unknown as { acu361: unknown }).acu361 = { viewer: v, explorer: ex, ready: true };
 }
 
-initLang();
 const fig = new URLSearchParams(location.search).get('figure');
-if (fig) import('./figure').then((m) => m.runFigure(fig));
+if (fig === 'plates') import('./plates').then((m) => m.runPlates());
+else if (fig) import('./figure').then((m) => m.runFigure(fig));
 else explorer();

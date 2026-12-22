@@ -1,45 +1,53 @@
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang="{{HTML_LANG}}" data-lang="{{LANG}}" data-root="{{ROOT}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Acu361: precise, expert-consensus locations of the 361 WHO standard acupoints</title>
-<meta name="description" content="Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.">
-<meta name="keywords" content="acupuncture, acupoints, meridians, WHO standard acupuncture point locations, 3D anatomy, dataset, Z-Anatomy, BodyParts3D, B-cun">
+<title>{{PAGE_TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="keywords" content="{{KEYWORDS}}">
 <meta name="author" content="Yuyue Zhang, Timothy G Reese, Yang He, Michael Zhu">
 <meta name="google-site-verification" content="CYCAGzStm0yna2jbgOBWIA3FAzJ3wno1UC9sC_t7RjQ" />
-<link rel="canonical" href="{{SITE_URL}}">
+<link rel="canonical" href="{{PAGE_URL}}">
+<link rel="alternate" hreflang="en" href="{{SITE_URL}}">
+<link rel="alternate" hreflang="zh-Hans" href="{{SITE_URL}}zh/">
+<link rel="alternate" hreflang="x-default" href="{{SITE_URL}}">
 <link rel="alternate" type="text/plain" href="{{SITE_URL}}llms.txt" title="llms.txt">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{ROOT}}favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f3eee5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Acu361">
-<meta property="og:title" content="Acu361: precise, expert-consensus locations of the 361 WHO standard acupoints">
-<meta property="og:description" content="Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.">
-<meta property="og:url" content="{{SITE_URL}}">
-<meta property="og:image" content="{{SITE_URL}}og.png">
+<meta property="og:locale" content="{{OG_LOCALE}}">
+<meta property="og:title" content="{{PAGE_TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:url" content="{{PAGE_URL}}">
+<meta property="og:image" content="{{SITE_URL}}{{OG_IMAGE}}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Acu361 body from the front with 670 acupoints coloured by meridian">
+<meta property="og:image:alt" content="{{OG_ALT}}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Acu361: precise, expert-consensus locations of the 361 WHO standard acupoints">
-<meta name="twitter:description" content="Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one.">
-<meta name="twitter:image" content="{{SITE_URL}}og.png">
+<meta name="twitter:title" content="{{PAGE_TITLE}}">
+<meta name="twitter:description" content="{{DESCRIPTION}}">
+<meta name="twitter:image" content="{{SITE_URL}}{{OG_IMAGE}}">
 <script type="application/ld+json">
 {{JSON_LD}}
 </script>
 <script>
-  // theme and language before first paint
+  // before first paint: colour theme; ?lang=, the language chosen on an earlier visit and, on a first visit, a browser set
+  // to Chinese lead to that language's page
   (function () {
-    var d = document.documentElement, q = new URLSearchParams(location.search), th = null, lg = null;
+    var d = document.documentElement, q = new URLSearchParams(location.search), here = d.getAttribute('data-lang'), th = null, lg = null;
     try { th = localStorage.getItem('acu361.theme'); lg = localStorage.getItem('acu361.lang'); } catch (e) {}
     if (q.get('theme') === 'dark' || q.get('theme') === 'light') th = q.get('theme');
-    if (q.get('lang') === 'zh' || q.get('lang') === 'en') lg = q.get('lang');
     if (th === 'dark' || th === 'light') d.setAttribute('data-theme', th);
-    if (lg === 'zh') { d.setAttribute('data-lang', 'zh'); d.lang = 'zh-Hans'; }
-    if (q.has('figure')) d.setAttribute('data-figure', q.get('figure'));
+    if (q.has('figure')) { d.setAttribute('data-figure', q.get('figure')); return; }
+    var want = q.get('lang') || (here === 'en' ? lg || (/^zh/i.test(navigator.language) ? 'zh' : 'en') : here);
+    if ((want === 'zh' || want === 'en') && want !== here) {
+      q.delete('lang');
+      location.replace((want === 'zh' ? 'zh/' : '../') + (q.toString() ? '?' + q : '') + location.hash);
+    }
   })();
 </script>
 </head>
@@ -53,26 +61,26 @@
     <span class="brand-tag"><span data-l="en">Expert-consensus locations of the 361 WHO standard acupoints</span><span data-l="zh">361 个 WHO 标准经穴的专家共识定位</span></span>
   </a>
   <div class="top-search" id="search-slot"></div>
-  <nav class="top-actions" aria-label="Site">
+  <nav class="top-actions" aria-label="{{Site|本站}}">
     <a class="top-link" href="#about"><span data-l="en">About</span><span data-l="zh">项目说明</span></a>
-    <div class="seg lang-seg" role="group" aria-label="Language">
-      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-set-lang="zh" aria-pressed="false" lang="zh-Hans">中文</button>
+    <div class="seg lang-seg" role="group" aria-label="{{Language|语言}}">
+      <a data-l="en" aria-current="true">EN</a><a data-l="zh" href="../" hreflang="en" lang="en" data-set-lang="en">EN</a>
+      <a data-l="zh" aria-current="true">中文</a><a data-l="en" href="zh/" hreflang="zh-Hans" lang="zh-Hans" data-set-lang="zh">中文</a>
     </div>
-    <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch colour theme" title="Switch colour theme">
+    <button type="button" class="icon-btn" id="theme-btn" aria-label="{{Switch colour theme|切换明暗主题}}" title="{{Switch colour theme|切换明暗主题}}">
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
     </button>
-    <a class="icon-btn" href="{{REPO_URL}}" aria-label="GitHub repository" title="GitHub repository">
+    <a class="icon-btn" href="{{REPO_URL}}" aria-label="{{GitHub repository|GitHub 仓库}}" title="{{GitHub repository|GitHub 仓库}}">
       <svg viewBox="0 0 24 24" aria-hidden="true" class="i-fill"><path d="M12 1.8a10.3 10.3 0 0 0-3.3 20.1c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.3-3.5-1.3-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.7-1.1-4.7-5.1 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1.1a9.6 9.6 0 0 1 5.1 0c2-1.4 2.8-1.1 2.8-1.1.6 1.4.2 2.4.1 2.7 .7.7 1.1 1.7 1.1 2.8 0 4-2.4 4.8-4.7 5.1.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.3 10.3 0 0 0 12 1.8z"/></svg>
     </a>
   </nav>
 </header>
 
 <main>
-<section class="explorer" id="explore" aria-label="3D explorer">
+<section class="explorer" id="explore" aria-label="{{3D explorer|3D 浏览器}}">
   <div class="stage" id="stage">
-    <canvas id="gl" aria-label="Interactive 3D view of the body with the acupoints. Use the search field, the meridian list or the view buttons to navigate." tabindex="0"></canvas>
+    <canvas id="gl" aria-label="{{Interactive 3D view of the body with the acupoints. Use the search field, the meridian list or the view buttons to navigate.|可以旋转的 3D 人体和穴位。用搜索框、经脉列表或视角按钮查看。}}" tabindex="0"></canvas>
     <div class="overlay-labels" id="labels" aria-hidden="true"></div>
     <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
     <div class="loading" id="loading" role="status">
@@ -80,11 +88,11 @@
       <p><span data-l="en">Loading the body</span><span data-l="zh">正在加载人体</span></p>
     </div>
     <figure class="fallback" id="fallback" hidden>
-      <img id="fallback-img" alt="Front, side and back views of the Acu361 body with the 670 acupoints coloured by meridian" width="2400" height="1300">
+      <img id="fallback-img" alt="{{Front, side and back views of the Acu361 body with the 670 acupoints coloured by meridian|人体正面、左侧面和背面的穴位图，670 个穴位点按经脉着色}}" width="2400" height="1320">
       <figcaption><span data-l="en">Your browser could not start WebGL, so the 3D explorer is shown as a still image.</span><span data-l="zh">浏览器未能启动 WebGL，三维浏览器以静态图代替。</span></figcaption>
     </figure>
     <noscript>
-      <figure class="fallback"><img src="img/teaser.png" alt="Front, side and back views of the Acu361 body with the 670 acupoints coloured by meridian" width="2400" height="1300"><figcaption>The 3D explorer needs JavaScript and WebGL. The data and its description are below.</figcaption></figure>
+      <figure class="fallback"><img src="{{ROOT}}{{img/teaser.png|img/teaser.zh.png}}" alt="{{Front, side and back views of the Acu361 body with the 670 acupoints coloured by meridian|人体正面、左侧面和背面的穴位图，670 个穴位点按经脉着色}}" width="2400" height="1320"><figcaption>{{The 3D explorer needs JavaScript and WebGL. The data and its description are below.|3D 浏览器需要 JavaScript 和 WebGL。数据和说明在下面。}}</figcaption></figure>
     </noscript>
   </div>
   <div id="ui"></div>
@@ -94,13 +102,13 @@
 <article class="page" id="about">
   <header class="title-block">
     <p class="eyebrow"><span data-l="en">Dataset · version {{VERSION}}</span><span data-l="zh">数据集 · 版本 {{VERSION}}</span></p>
-    <h1><span class="wordmark">Acu361</span><span class="h1-sub">: precise, expert-consensus locations of the 361 WHO standard acupoints</span></h1>
-    <p class="title-zh" data-l="zh">361 个 WHO 标准经穴的专家共识精确定位</p>
+    <h1 data-l="en"><span class="wordmark">Acu361</span><span class="h1-sub">: precise, expert-consensus locations of the 361 WHO standard acupoints</span></h1>
+    <h1 data-l="zh"><span class="wordmark">Acu361</span><span class="h1-sub">：<span class="nb">361 个 WHO 标准经穴的</span><span class="nb">专家共识精确定位</span></span></h1>
     <p class="authors">
       <span class="au">Yuyue Zhang<sup>1,*</sup></span>, <span class="au">Timothy G Reese<sup>1</sup></span>, <span class="au">Yang He<sup>1</sup></span>, <span class="au">Michael Zhu<sup>1</sup></span>
     </p>
-    <p class="affil"><sup>1</sup> Human Motion &amp; Molecular Health Lab, Department of Statistics, Purdue University</p>
-    <p class="affil"><sup>*</sup> <span data-l="en">Corresponding author</span><span data-l="zh">通讯作者</span>: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p>
+    <p class="affil"><sup>1</sup> <span data-l="en">Human Motion &amp; Molecular Health Lab, Department of Statistics, Purdue University</span><span data-l="zh">普渡大学统计系 Human Motion &amp; Molecular Health Lab</span></p>
+    <p class="affil"><sup>*</sup> <span data-l="en">Corresponding author:</span><span data-l="zh">通讯作者：</span> <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p>
     <div class="btn-row">
       <a class="btn primary" href="#explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4" class="i-fill"/></svg><span data-l="en">Explore</span><span data-l="zh">浏览</span></a>
       <a class="btn" href="{{REPO_URL}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L3.8 12l4.7 4.5M15.5 7.5l4.7 4.5-4.7 4.5"/></svg>GitHub</a>
@@ -109,7 +117,7 @@
     </div>
   </header>
 
-  <section class="abstract" aria-label="Summary">
+  <section class="abstract" aria-label="{{Summary|概要}}">
     <p data-l="en">Acu361 gives a precise location for each of the 361 WHO standard acupoints (670 points). Every location is the consensus of a panel of seven acupuncturists, who went through the points one by one, and is recorded as a millimetre coordinate on the skin of an open anatomical body with seven layers.</p>
     <p data-l="zh">Acu361 给出 WHO 标准全部 361 个经穴（共 670 个点）的精确位置。每个位置都是七位针灸师组成的专家组逐穴讨论后的共识，以毫米坐标记录在一具带七层解剖结构的开放人体模型的皮肤上。</p>
     <dl class="stats">
@@ -122,6 +130,14 @@
     </dl>
   </section>
 
+  <section class="sec" id="points" aria-labelledby="h-points" data-l="zh">
+    <h2 id="h-points">按经脉找穴位</h2>
+    <div class="sec-body">
+      <ul class="mer-links">{{MERIDIAN_LINKS}}</ul>
+      <p class="note">每个穴位都有自己的一页，有位置图、左右两侧的三维坐标、最近的骨和附近的穴位。不确定属于哪条经，就查<a href="points/">361 个穴位一览表</a>。</p>
+    </div>
+  </section>
+
   <section class="sec" id="data" aria-labelledby="h-data">
     <h2 id="h-data"><span data-l="en">What is in the data</span><span data-l="zh">数据内容</span></h2>
     <div class="sec-body">
@@ -129,17 +145,18 @@
       <table class="files">
         <thead><tr><th><span data-l="en">File</span><span data-l="zh">文件</span></th><th><span data-l="en">Content</span><span data-l="zh">内容</span></th><th class="num"><span data-l="en">Size</span><span data-l="zh">大小</span></th></tr></thead>
         <tbody>
-          <tr><td><a href="data/points.json"><code>data/points.json</code></a></td><td><span data-l="en">670 points: id, code, side, meridian, index, name in pinyin and Chinese, position <code>pos</code> [x, y, z] in mm, nearest bone and the distance to it</span><span data-l="zh">670 个点：id、编码、侧别、经脉、序号、拼音与汉字名、位置 <code>pos</code> [x, y, z]（mm）、最近骨及到骨距离</span></td><td class="num">{{SIZE:data/points.json}}</td></tr>
-          <tr><td><a href="data/points.csv"><code>data/points.csv</code></a></td><td><span data-l="en">The same table as CSV (UTF-8), one row per point</span><span data-l="zh">同一张表的 CSV（UTF-8），每点一行</span></td><td class="num">{{SIZE:data/points.csv}}</td></tr>
-          <tr><td><a href="data/meridians.json"><code>data/meridians.json</code></a></td><td><span data-l="en">Surface lines of the 14 meridians on the skin: 66 segments, 10,894 samples about every 4 mm</span><span data-l="zh">14 条经脉的体表经线：66 段，约每 4 mm 一个采样点，共 10,894 个</span></td><td class="num">{{SIZE:data/meridians.json}}</td></tr>
-          <tr><td><a href="data/rulers.json"><code>data/rulers.json</code></a></td><td><span data-l="en">27 proportional bone measurements in B-cun with 31 instances on the body and 19 landmarks</span><span data-l="zh">27 条骨度分寸尺（B-cun），在人体上的 31 个实例及 19 个标志点</span></td><td class="num">{{SIZE:data/rulers.json}}</td></tr>
+          <tr><td><a href="{{ROOT}}data/points.json"><code>data/points.json</code></a></td><td><span data-l="en">670 points: id, code, side, meridian, index, name in pinyin and Chinese, position <code>pos</code> [x, y, z] in mm, nearest bone and the distance to it</span><span data-l="zh">670 个点：id、编码、侧别、经脉、序号、拼音与汉字名、位置 <code>pos</code> [x, y, z]（mm）、最近骨及到骨距离</span></td><td class="num">{{SIZE:data/points.json}}</td></tr>
+          <tr><td><a href="{{ROOT}}data/points.csv"><code>data/points.csv</code></a></td><td><span data-l="en">The same table as CSV (UTF-8), one row per point</span><span data-l="zh">同一张表的 CSV（UTF-8），每点一行</span></td><td class="num">{{SIZE:data/points.csv}}</td></tr>
+          <tr><td><a href="{{ROOT}}data/meridians.json"><code>data/meridians.json</code></a></td><td><span data-l="en">Surface lines of the 14 meridians on the skin: 66 segments, {{N:meridian_samples}} samples about every 4 mm</span><span data-l="zh">14 条经脉的体表经线：66 段，约每 4 mm 一个采样点，共 {{N:meridian_samples}} 个</span></td><td class="num">{{SIZE:data/meridians.json}}</td></tr>
+          <tr><td><a href="{{ROOT}}data/rulers.json"><code>data/rulers.json</code></a></td><td><span data-l="en">27 proportional bone measurements in B-cun with 31 instances on the body and 19 landmarks</span><span data-l="zh">27 条骨度分寸尺（B-cun），在人体上的 31 个实例及 19 个标志点</span></td><td class="num">{{SIZE:data/rulers.json}}</td></tr>
           <tr><td><a href="{{REPO_URL}}/tree/main/data/body"><code>data/body/*.glb</code></a></td><td><span data-l="en">The body in seven layers (skin, muscle, bone, ligament, organ, vessel, nerve), glTF 2.0 binary, 2,812 named objects</span><span data-l="zh">人体七层（皮肤、肌肉、骨、韧带、内脏、血管、神经），glTF 2.0 二进制，2,812 个命名结构</span></td><td class="num">{{SIZE:body}}</td></tr>
-          <tr><td><a href="data/manifest.json"><code>data/manifest.json</code></a></td><td><span data-l="en">Counts, coordinate frame, and size and SHA-256 of every file</span><span data-l="zh">计数、坐标系，以及每个文件的大小和 SHA-256</span></td><td class="num">{{SIZE:data/manifest.json}}</td></tr>
+          <tr><td><a href="{{ROOT}}data/manifest.json"><code>data/manifest.json</code></a></td><td><span data-l="en">Counts, coordinate frame, and size and SHA-256 of every file</span><span data-l="zh">计数、坐标系，以及每个文件的大小和 SHA-256</span></td><td class="num">{{SIZE:data/manifest.json}}</td></tr>
           <tr><td><a href="{{REPO_URL}}/tree/main/schema"><code>schema/</code></a></td><td><span data-l="en">JSON Schemas (draft 2020-12) of the JSON files and the conventions of the GLB files</span><span data-l="zh">各 JSON 文件的 JSON Schema（draft 2020-12）与 GLB 文件约定</span></td><td class="num"></td></tr>
           <tr><td><a href="{{REPO_URL}}/blob/main/scripts/validate.py"><code>scripts/validate.py</code></a></td><td><span data-l="en">Checks the whole package against its schemas, counts, geometry and checksums (Python 3, standard library only)</span><span data-l="zh">按 schema、计数、几何和校验和检查整个数据包（Python 3，仅标准库）</span></td><td class="num"></td></tr>
         </tbody>
       </table>
       </div>
+      <p class="note" data-l="zh">想在 Excel 里看，可以下载<a href="points.csv">中文坐标表</a>，中文表头，直接打开不会乱码。</p>
       <p class="note"><span data-l="en">Each point record looks like this:</span><span data-l="zh">每个点的记录形如：</span></p>
       <pre class="code"><code>{"id": "LU7_L", "code": "LU7", "side": "L", "meridian": "LU", "index": 7,
  "name_pinyin": "Lieque", "name_zh": "列缺", "pos": [{{LU7_POS}}],
@@ -167,7 +184,7 @@
   <section class="sec" id="use" aria-labelledby="h-use">
     <h2 id="h-use"><span data-l="en">Using the data</span><span data-l="zh">使用方法</span></h2>
     <div class="sec-body">
-      <div class="tabs" role="tablist" aria-label="Code examples">
+      <div class="tabs" role="tablist" aria-label="{{Code examples|代码示例}}">
         <button type="button" role="tab" id="tab-py" aria-controls="code-py" aria-selected="true">Python</button>
         <button type="button" role="tab" id="tab-js" aria-controls="code-js" aria-selected="false" tabindex="-1">three.js</button>
       </div>
@@ -290,7 +307,7 @@ for (const p of points) {
 <footer class="footer">
   <div class="footer-inner">
     <p><b>Acu361</b> {{VERSION}} · <span data-l="en">Data</span><span data-l="zh">数据</span> CC BY-SA 4.0 · <span data-l="en">Code</span><span data-l="zh">代码</span> MIT · © {{YEAR}} Human Motion &amp; Molecular Health Lab, Purdue University</p>
-    <p class="small"><span data-l="en">Body:</span><span data-l="zh">人体模型：</span> “Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0”; “BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan”. <span data-l="en">Not medical advice.</span><span data-l="zh">不构成医疗建议。</span> <a href="llms.txt">llms.txt</a></p>
+    <p class="small"><span data-l="en">Body:</span><span data-l="zh">人体模型：</span> “Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0”; “BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan”. <span data-l="en">Not medical advice.</span><span data-l="zh">不构成医疗建议。</span> <a href="{{ROOT}}llms.txt">llms.txt</a></p>
   </div>
 </footer>
 <script type="module" src="/src/main.ts"></script>

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { Atlas, Point } from '../data';
 import { boneName } from '../data';
 import { MERIDIANS, MERIDIAN, LAYERS, meridianName, type LayerId } from '../palette';
-import { getLang, onLang, setLang, t, type Lang } from '../i18n';
+import { getLang, t, type Lang } from '../i18n';
+import { boneZh } from '../zh';
 import { SITE_URL } from '../config';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox } from './search';
@@ -31,7 +32,7 @@ function flash(btn: HTMLElement, label: string) {
   setTimeout(() => { btn.innerHTML = old; }, 1300);
 }
 
-// strings marked data-t / data-t-title / data-t-aria are refreshed on language change
+// fills in the strings marked data-t / data-t-title / data-t-aria
 function relabel(root: ParentNode) {
   const s = t() as unknown as Record<string, string>;
   root.querySelectorAll<HTMLElement>('[data-t]').forEach((e) => { e.textContent = s[e.dataset.t!]; });
@@ -61,8 +62,7 @@ export class Explorer {
     this.build();
     this.bindCanvas();
     this.bindPage();
-    onLang(() => this.relang());
-    this.relang();
+    this.label();
     this.v.afterRender.add(() => this.afterRender());
   }
 
@@ -88,7 +88,7 @@ export class Explorer {
       </aside>
       <section class="card" id="card" aria-live="polite" hidden></section>
       <nav class="views" aria-label="Views">
-        ${(['front', 'back', 'left', 'right'] as View[]).map((k) => `<button type="button" data-view="${k}" ${k === 'left' ? 'data-t-title="leftTitle"' : k === 'right' ? 'data-t-title="rightTitle"' : ''}><span class="lbl" data-t="${k}"></span><span class="short" aria-hidden="true">${k[0].toUpperCase()}</span></button>`).join('')}
+        ${(['front', 'back', 'left', 'right'] as const).map((k) => `<button type="button" data-view="${k}" ${k === 'left' ? 'data-t-title="leftTitle"' : k === 'right' ? 'data-t-title="rightTitle"' : ''}><span class="lbl" data-t="${k}"></span><span class="short" aria-hidden="true">${getLang() === 'zh' ? t()[k] : k[0].toUpperCase()}</span></button>`).join('')}
         <span class="sep" aria-hidden="true"></span>
         <button type="button" data-view="home" data-t-title="reset" data-t-aria="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.8h3.8"/></svg></button>
       </nav>
@@ -162,15 +162,12 @@ export class Explorer {
     this.card.addEventListener('click', (e) => this.cardClick(e));
   }
 
-  private relang() {
+  private label() {
     const lang: Lang = getLang();
     relabel(this.ui);
     this.panel.querySelectorAll<HTMLElement>('[data-mname]').forEach((e) => { e.textContent = meridianName(e.dataset.mname!, lang); });
     $('[data-hint]', this.ui).textContent = coarse() ? t().hintTouch : t().hint;
     this.search.relabel();
-    document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
-    const tb = $('#theme-btn'); tb.title = t().theme; tb.setAttribute('aria-label', t().theme);
-    if (this.sel) this.renderCard();
     this.buildRulerLabels();
   }
 
@@ -270,7 +267,7 @@ export class Explorer {
         <div class="card-code"><b>${p.code}</b><span class="badge">${esc(p.side === 'M' ? s.side_M : p.side === 'L' ? s.side_L : s.side_R)}</span></div>
         <button type="button" class="icon-btn" data-act="close" aria-label="${esc(s.close)}" title="${esc(s.close)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <h2 class="card-name">${esc(p.name_pinyin)}<span class="zh" lang="zh-Hans">${esc(p.name_zh)}</span></h2>
+      <h2 class="card-name">${lang === 'zh' ? `${esc(p.name_zh)}<span class="alt">${esc(p.name_pinyin)}</span>` : `${esc(p.name_pinyin)}<span class="alt" lang="zh-Hans">${esc(p.name_zh)}</span>`}</h2>
       <div class="card-mer"><span class="dot" style="background:${m.color}"></span>${esc(meridianName(p.meridian, lang))}<span class="mk">· ${p.meridian}${p.index}</span></div>
       <div class="readout" role="group" aria-label="${esc(s.position)} (mm)">
         <div class="ro-head"><span>${esc(s.position)} <small>mm</small></span><button type="button" class="mini" data-act="copy-pos">${esc(s.copy)}</button></div>
@@ -278,10 +275,11 @@ export class Explorer {
       </div>
       <dl>
         <dt>${esc(s.side)}</dt><dd>${p.side === 'M' ? esc(s.side_M) : esc(p.side === 'L' ? s.side_L : s.side_R)}${mirror ? ` <button type="button" class="mini" data-act="mirror">${esc(s.mirror)} →</button>` : ''}</dd>
-        <dt>${esc(s.nearestBone)}</dt><dd title="${esc(p.nearest_bone)}">${esc(bone.name)}${esc(boneSide)}</dd>
+        <dt>${esc(s.nearestBone)}</dt><dd title="${esc(p.nearest_bone)}">${esc(lang === 'zh' ? boneZh(p.nearest_bone) : bone.name)}${esc(boneSide)}</dd>
         <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${p.bone_distance_mm.toFixed(1)} mm</span><span class="sub">${esc(s.boneNote)}</span></dd>
       </dl>
       ${lifted ? `<p class="card-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>${esc(s.lifted)}</p>` : ''}
+      ${lang === 'zh' ? `<p class="card-more"><a href="${p.code}/">${esc(p.name_zh)}的位置图和附近的穴位</a></p>` : ''}
       <div class="card-actions">
         <div class="card-nav">
           <button type="button" class="nav-btn" data-act="prev" ${prev ? '' : 'disabled'} aria-label="${esc(s.prev)}${prev ? ` ${prev.code}` : ''}" title="${esc(s.prev)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>${prev ? prev.code : ''}</button>
@@ -296,7 +294,7 @@ export class Explorer {
     switch (b.dataset.act) {
       case 'close': this.select(null); break;
       case 'copy-pos': copyText(`${fmt(p.pos[0])}, ${fmt(p.pos[1])}, ${fmt(p.pos[2])}`).then((ok) => ok && flash(b, t().copied)); break;
-      case 'link': copyText(`${SITE_URL}#${p.id}`).then((ok) => ok && flash(b, t().copied)); break;
+      case 'link': copyText(`${SITE_URL}${getLang() === 'zh' ? 'zh/' : ''}#${p.id}`).then((ok) => ok && flash(b, t().copied)); break;
       case 'mirror': { const q = this.atlas.byId.get(`${p.code}_${p.side === 'L' ? 'R' : 'L'}`); if (q) this.select(q, true); break; }
       case 'prev': case 'next': { const n = this.neighbours(p)[b.dataset.act as 'prev' | 'next']; if (n) this.select(n, true); break; }
     }
@@ -370,7 +368,7 @@ export class Explorer {
     if (i < 0) { this.tooltip.hidden = true; } else {
       const p = this.atlas.points[i]; const m = MERIDIAN.get(p.meridian)!;
       const side = p.side === 'M' ? '' : ` <span class="zh">${p.side === 'L' ? t().side_L : t().side_R}</span>`;
-      this.tooltip.innerHTML = `<span class="sw" style="background:${m.color}"></span><b>${p.code}</b>${esc(p.name_pinyin)} <span class="zh" lang="zh-Hans">${esc(p.name_zh)}</span>${side}`;
+      this.tooltip.innerHTML = `<span class="sw" style="background:${m.color}"></span><b>${p.code}</b>${getLang() === 'zh' ? esc(p.name_zh) : `${esc(p.name_pinyin)} <span class="zh" lang="zh-Hans">${esc(p.name_zh)}</span>`}${side}`;
       this.tooltip.hidden = false;
       this.placeTooltip();
     }
@@ -460,9 +458,11 @@ export class Explorer {
 
 // page-wide controls that work with or without the 3D explorer
 export function bindChrome(onTheme: () => void) {
-  document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setLang as Lang)));
-  onLang((l) => document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === l))));
-  document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === getLang())));
+  // the other language is another page: remember the choice and stay on the selected point
+  document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((a) => a.addEventListener('click', () => {
+    try { localStorage.setItem('acu361.lang', a.dataset.setLang!); } catch { /* storage unavailable */ }
+    a.hash = location.hash;
+  }));
   $('#theme-btn').addEventListener('click', () => {
     const next = isDark() ? 'light' : 'dark';
     const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
